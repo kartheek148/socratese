@@ -214,3 +214,13 @@ Entries are appended with the date; nothing above this section is edited after t
   UB/UC/UD on the never-learned `queue` family only (`--ungated-families queue`), as M5.8 did, to measure
   negative transfer that gating prevents (H3). They are reported separately and never enter the primary
   comparisons. Comparison settings: `--mode gated --reps 1 --workers 10`, arms A-F, P2 (`--scale 4`).
+* **2026-11-28 (after the primary comparison, before the supplementary run).** The primary comparison
+  (arms A-F + UB/UC/UD on queue, P2) finished and is reported as is. Two analyses were run on its rows that
+  the generated tables do not contain: the pre-registered H1 test (D vs A and D vs F on `timeout`) and a
+  noise-floor analysis of the 112 tasks on which no arm applied any asset (post hoc; it was motivated by
+  the unexpected overall E-vs-A deficit). A **supplementary EXPERIMENTAL run** is added: arms A and E
+  only, on the same P2 tasks, with `--experimental-states ROLLED_BACK REJECTED` so E can use the
+  capabilities the gate did not promote (health, ratelimit, retry, timeout). Purpose: (a) what the
+  rejected/rolled-back capabilities would have done (gate calibration, as in M5.8's scoped run), (b) an
+  independent replicate of arm A. It is labelled experimental, is not promotion evidence, and does not
+  enter any primary comparison.
