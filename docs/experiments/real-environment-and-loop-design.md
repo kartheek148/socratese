@@ -224,3 +224,7 @@ Entries are appended with the date; nothing above this section is edited after t
   rejected/rolled-back capabilities would have done (gate calibration, as in M5.8's scoped run), (b) an
   independent replicate of arm A. It is labelled experimental, is not promotion evidence, and does not
   enter any primary comparison.
+* **2026-11-28 (erratum to the first entry above).** It says the reported results correspond to the code at
+  commit `33aa2f7`. The loop was started at 06:41 and therefore ran the code of `a2d67cb`; `33aa2f7`
+  (committed 07:01, while the loop was running) only moved the uvicorn import inside `api/` and is not
+  part of the loop. The statement about the observation-selection logic is unaffected.
