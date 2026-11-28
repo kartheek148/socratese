@@ -27,6 +27,10 @@ def _ts() -> sa.DateTime:
     return sa.DateTime(timezone=True)
 
 
+def _in(column: str, values: tuple[str, ...]) -> str:
+    return f"{column} IN (" + ",".join(f"'{x}'" for x in values) + ")"
+
+
 tasks = sa.Table(
     "tasks",
     metadata,
@@ -626,6 +630,94 @@ memory_observations = sa.Table(
     sa.Index("ix_memory_observations_version_mode", "tenant_id", "memory_id", "version", "mode"),
 )
 
+# ---- M6.6: automated learning loop (cycles and their audited actions) --------------------------
+LOOP_PLANES = ("LEARNING", "EVALUATOR")
+LOOP_STATUSES = ("REQUESTED", "RUNNING", "SUCCEEDED", "PARTIAL", "FAILED")
+LOOP_TRIGGERS = ("SCHEDULE", "API", "MANUAL")
+LOOP_STAGES = (
+    "INGEST",
+    "COMPILE",
+    "BUILD_MEMORY",
+    "VALIDATE",
+    "SHADOW",
+    "CANARY",
+    "ACTIVATE",
+    "ROLLBACK",
+)
+LOOP_OUTCOMES = ("OK", "SKIPPED", "BLOCKED", "FAILED")
+
+learning_cycles = sa.Table(
+    "learning_cycles",
+    metadata,
+    sa.Column("cycle_id", _uuid(), primary_key=True),
+    sa.Column("tenant_id", sa.Text, nullable=False),
+    sa.Column("plane", sa.Text, nullable=False),
+    sa.Column("status", sa.Text, nullable=False),
+    sa.Column("trigger", sa.Text, nullable=False),
+    sa.Column("requested_by", sa.Text, nullable=False),
+    sa.Column("requested_at", _ts(), nullable=False),
+    sa.Column("started_at", _ts()),
+    sa.Column("heartbeat_at", _ts()),
+    sa.Column("finished_at", _ts()),
+    sa.Column("policy_hash", sa.Text, nullable=False, server_default=""),
+    sa.Column("options", JSONB, nullable=False),
+    sa.Column("summary", JSONB, nullable=False),
+    sa.Column("error", sa.Text),
+    sa.UniqueConstraint("tenant_id", "cycle_id"),
+    sa.CheckConstraint(_in("plane", LOOP_PLANES), name="plane"),
+    sa.CheckConstraint(_in("status", LOOP_STATUSES), name="status"),
+    sa.CheckConstraint(_in("trigger", LOOP_TRIGGERS), name="trigger"),
+    sa.CheckConstraint(
+        "(status IN ('SUCCEEDED','PARTIAL','FAILED')) = (finished_at IS NOT NULL)",
+        name="finished_iff_terminal",
+    ),
+    sa.CheckConstraint(
+        "(status = 'REQUESTED') = (started_at IS NULL)", name="started_iff_not_requested"
+    ),
+    # at most one cycle of a plane runs per tenant, and at most one request waits: concurrency is
+    # guarded by the database, not by convention
+    sa.Index(
+        "uq_learning_cycles_one_running",
+        "tenant_id",
+        "plane",
+        unique=True,
+        postgresql_where=sa.text("status = 'RUNNING'"),
+    ),
+    sa.Index(
+        "uq_learning_cycles_one_requested",
+        "tenant_id",
+        "plane",
+        unique=True,
+        postgresql_where=sa.text("status = 'REQUESTED'"),
+    ),
+    sa.Index("ix_learning_cycles_tenant_id_requested_at", "tenant_id", "requested_at"),
+)
+
+learning_cycle_events = sa.Table(
+    "learning_cycle_events",
+    metadata,
+    sa.Column("event_id", _uuid(), primary_key=True),
+    sa.Column("tenant_id", sa.Text, nullable=False),
+    sa.Column("cycle_id", _uuid(), nullable=False),
+    sa.Column("seq", sa.Integer, nullable=False),
+    sa.Column("stage", sa.Text, nullable=False),
+    sa.Column("outcome", sa.Text, nullable=False),
+    sa.Column("subject", sa.Text),
+    sa.Column("tokens", sa.Integer, nullable=False),
+    sa.Column("wall_ms", sa.Integer, nullable=False),
+    sa.Column("detail", JSONB, nullable=False),
+    sa.Column("correlation_id", sa.Text, nullable=False),
+    sa.Column("created_at", _ts(), nullable=False),
+    sa.ForeignKeyConstraint(
+        ["tenant_id", "cycle_id"], ["learning_cycles.tenant_id", "learning_cycles.cycle_id"]
+    ),
+    sa.UniqueConstraint("cycle_id", "seq"),
+    sa.CheckConstraint(_in("stage", LOOP_STAGES), name="stage"),
+    sa.CheckConstraint(_in("outcome", LOOP_OUTCOMES), name="outcome"),
+    sa.CheckConstraint("seq >= 1 AND tokens >= 0 AND wall_ms >= 0", name="non_negative"),
+    sa.Index("ix_learning_cycle_events_subject", "tenant_id", "subject", "stage", "outcome"),
+)
+
 APPEND_ONLY_TABLES = (
     "trace_events",
     "run_outcomes",
@@ -645,6 +737,7 @@ APPEND_ONLY_TABLES = (
     "controller_drift_transitions",
     "controller_revalidation_transitions",
     "controller_revalidation_trials",
+    "learning_cycle_events",
 )
 
 
@@ -847,10 +940,6 @@ TRIAL_VERDICTS = (
     "EXECUTION_INCOMPLETE",
 )
 REJECT_REASONS = ("NOT_NEWER", "TENANT_MISMATCH", "DUPLICATE", "VERSION_MISMATCH")
-
-
-def _in(column: str, values: tuple[str, ...]) -> str:
-    return f"{column} IN (" + ",".join(f"'{x}'" for x in values) + ")"
 
 
 # A recovery under a policy that carries a recovery block must have been authorised by a passing,

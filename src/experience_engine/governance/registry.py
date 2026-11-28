@@ -285,5 +285,15 @@ class GovernedRegistry[D]:
             now=self._clock.now(),
         )
 
+    def observation_count(self, tenant_id: str, capability_id: str, version: int, mode: str) -> int:
+        return self._store.observation_stats(tenant_id, capability_id, version, mode).n
+
+    def required_observations(self, rec: VersionRecord[D], mode: str) -> int:
+        """Observations the promotion gate for this stage needs (policy driven)."""
+        policy = self.policy_for(rec)
+        return (
+            policy.min_shadow_observations if mode == "SHADOW" else policy.min_canary_observations
+        )
+
     def now(self) -> datetime:
         return self._clock.now()

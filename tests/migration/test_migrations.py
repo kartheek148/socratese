@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 import sqlalchemy as sa
 from alembic.autogenerate import compare_metadata
@@ -484,4 +486,94 @@ def test_0009_never_rewrites_history(scratch_database: str, write: object) -> No
             for t in ("controller_revalidation_transitions", "controller_revalidation_trials")
         )
     assert total == 1
+    engine.dispose()
+
+
+# ---- 0010: automated learning loop (M6.6) -------------------------------------------------
+
+_CYCLE = (
+    "INSERT INTO learning_cycles (cycle_id, tenant_id, plane, status, trigger, requested_by, "
+    "requested_at, started_at, finished_at, options, summary) VALUES "
+    "(:id, :t, :plane, :status, 'API', 'api:key', now(), "
+    "CASE WHEN :status = 'REQUESTED' THEN NULL ELSE now() END, "
+    "CASE WHEN :status IN ('SUCCEEDED','PARTIAL','FAILED') THEN now() END, '{}', '{}')"
+)
+_CYCLE_EVENT = (
+    "INSERT INTO learning_cycle_events (event_id, tenant_id, cycle_id, seq, stage, outcome, "
+    "subject, tokens, wall_ms, detail, correlation_id, created_at) VALUES "
+    "(gen_random_uuid(), :t, :cid, :seq, :stage, 'OK', 'cap:x:1', 0, 5, '{}', 'corr', now())"
+)
+
+
+def _cycle(conn: sa.Connection, tenant: str, plane: str, status: str) -> str:
+    cid = str(uuid.uuid4())
+    conn.execute(sa.text(_CYCLE), {"id": cid, "t": tenant, "plane": plane, "status": status})
+    return cid
+
+
+def test_0010_adds_the_cycle_journal_and_the_database_enforces_its_invariants(
+    scratch_database: str,
+) -> None:
+    migrate(scratch_database, "0009")
+    engine = sa.create_engine(scratch_database)
+    assert not {"learning_cycles", "learning_cycle_events"} & _tables(engine)
+    migrate(scratch_database)
+    assert {"learning_cycles", "learning_cycle_events"} <= _tables(engine)
+    assert "learning_cycle_events_append_only" in _triggers(engine)
+
+    with engine.begin() as conn:
+        running = _cycle(conn, "t1", "LEARNING", "RUNNING")
+        _cycle(conn, "t1", "LEARNING", "REQUESTED")
+        _cycle(conn, "t1", "EVALUATOR", "RUNNING")  # another plane runs alongside
+        _cycle(conn, "t2", "LEARNING", "RUNNING")  # another tenant runs alongside
+        _cycle(conn, "t1", "LEARNING", "SUCCEEDED")  # finished history is not limited
+        _cycle(conn, "t1", "LEARNING", "SUCCEEDED")
+    with pytest.raises(sa.exc.IntegrityError), engine.begin() as conn:  # one running per plane
+        _cycle(conn, "t1", "LEARNING", "RUNNING")
+    with pytest.raises(sa.exc.IntegrityError), engine.begin() as conn:  # one waiting request
+        _cycle(conn, "t1", "LEARNING", "REQUESTED")
+    with pytest.raises(sa.exc.IntegrityError), engine.begin() as conn:  # plane CHECK
+        _cycle(conn, "t9", "BOGUS", "RUNNING")
+    with pytest.raises(sa.exc.IntegrityError), engine.begin() as conn:  # status CHECK
+        _cycle(conn, "t9", "LEARNING", "BOGUS")
+    with pytest.raises(sa.exc.IntegrityError), engine.begin() as conn:  # terminal needs finished_at
+        conn.execute(
+            sa.text("UPDATE learning_cycles SET status = 'FAILED' WHERE cycle_id = :c"),
+            {"c": running},
+        )
+
+    with engine.begin() as conn:
+        conn.execute(
+            sa.text(_CYCLE_EVENT), {"t": "t1", "cid": running, "seq": 1, "stage": "INGEST"}
+        )
+    with pytest.raises(sa.exc.IntegrityError), engine.begin() as conn:  # unique (cycle, seq)
+        conn.execute(
+            sa.text(_CYCLE_EVENT), {"t": "t1", "cid": running, "seq": 1, "stage": "COMPILE"}
+        )
+    with pytest.raises(sa.exc.IntegrityError), engine.begin() as conn:  # stage CHECK
+        conn.execute(sa.text(_CYCLE_EVENT), {"t": "t1", "cid": running, "seq": 2, "stage": "BOGUS"})
+    with pytest.raises(sa.exc.IntegrityError), engine.begin() as conn:  # tenant-scoped FK
+        conn.execute(
+            sa.text(_CYCLE_EVENT), {"t": "t2", "cid": running, "seq": 2, "stage": "INGEST"}
+        )
+    with pytest.raises(sa.exc.DBAPIError), engine.begin() as conn:  # append-only
+        conn.execute(sa.text("UPDATE learning_cycle_events SET outcome = 'FAILED'"))
+    with pytest.raises(sa.exc.DBAPIError), engine.begin() as conn:
+        conn.execute(sa.text("DELETE FROM learning_cycle_events"))
+
+    with pytest.raises(sa.exc.DBAPIError, match="not rewriting history"):
+        downgrade(scratch_database, "0009")
+    with engine.connect() as conn:  # nothing was lost by the refused downgrade
+        assert conn.execute(sa.text("SELECT count(*) FROM learning_cycle_events")).scalar_one() == 1
+    engine.dispose()
+
+
+def test_0010_downgrades_cleanly_when_no_cycle_exists(scratch_database: str) -> None:
+    migrate(scratch_database)
+    engine = sa.create_engine(scratch_database)
+    downgrade(scratch_database, "0009")
+    assert not {"learning_cycles", "learning_cycle_events"} & _tables(engine)
+    assert "controller_revalidation_trials" in _tables(engine)  # 0009 and earlier are intact
+    migrate(scratch_database)
+    assert {"learning_cycles", "learning_cycle_events"} <= _tables(engine)
     engine.dispose()
