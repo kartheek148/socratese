@@ -10,6 +10,8 @@ dependencies = [
   "psycopg[binary]>=3.1,<4",
   "celery>=5.4,<6",
   "google-auth[requests]>=2.30,<3",
+  "fastapi>=0.165,<1",
+  "uvicorn>=0.54,<1",
 ]
 
 [project.scripts]
@@ -17,13 +19,20 @@ ee-bench = "experience_engine.cli:main"
 ee-relay = "experience_engine.adapters.mq.relay_cli:main"
 ee-learn = "experience_engine.learn_cli:main"
 ee-eval = "experience_engine.eval_cli:main"
+ee-loop = "experience_engine.loop_cli:main"
+ee-api = "experience_engine.api_cli:main"
 ee-exp = "experience_engine.experiment_cli:main"
 ee-policy = "experience_engine.policy_cli:main"
 ee-gov = "experience_engine.gov_cli:main"
 ee-ctl = "experience_engine.controller_cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.5", "mypy>=1.10"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "httpx>=0.29,<1",
+]
 
 [build-system]
 requires = ["hatchling"]
