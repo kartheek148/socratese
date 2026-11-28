@@ -59,6 +59,23 @@ def test_heartbeats_keep_a_long_silent_cycle_alive(engine: Engine) -> None:
     assert not j.heartbeat(t, live.cycle_id, T0 + timedelta(seconds=112))  # reclaimed: stop
 
 
+def test_a_late_event_does_not_revive_a_finished_cycles_heartbeat(engine: Engine) -> None:
+    j, t = SqlCycleJournal(engine), tenant()
+    c = j.start(t, Plane.LEARNING, Trigger.SCHEDULE, "loop", "h", {}, T0)
+    j.finish(t, c.cycle_id, "SUCCEEDED", {}, None, T0 + timedelta(seconds=1))
+
+    def beat() -> object:
+        with engine.connect() as conn:
+            return conn.execute(
+                sa.text("SELECT heartbeat_at FROM learning_cycles WHERE cycle_id = :c"),
+                {"c": c.cycle_id},
+            ).scalar_one()
+
+    before = beat()
+    j.append(_event(c.cycle_id, t, 1, Stage.INGEST, Outcome.OK, None))  # arrives after the finish
+    assert beat() == before
+
+
 def test_a_claim_also_reclaims_a_dead_runner(engine: Engine) -> None:
     j, t = SqlCycleJournal(engine, lease_seconds=60), tenant()
     j.start(t, Plane.EVALUATOR, Trigger.SCHEDULE, "loop", "h", {}, T0)

@@ -146,7 +146,7 @@ class LearningPlaneCycle:
             (Stage.COMPILE, "capabilities", self._builder.compile_capabilities, True),
             (Stage.BUILD_MEMORY, "memory", self._builder.build_memory, self._policy.build_memory),
         ]
-        ok_any = False
+        ok_any = failed_any = False
         for stage, name, fn, enabled in steps:
             if not enabled:
                 out.emit(stage, Outcome.SKIPPED, name, reason="disabled by policy")
@@ -156,6 +156,7 @@ class LearningPlaneCycle:
                 res = fn(tenant)
             except Exception as exc:  # noqa: BLE001
                 s.failures += 1
+                failed_any = True
                 out.emit(stage, Outcome.FAILED, name, error=short_error(exc))
                 continue
             ok_any = True
@@ -177,4 +178,7 @@ class LearningPlaneCycle:
             s.notes += res.notes[:5]
         if ok_any:
             s.compiled = True
+        if ok_any and not failed_any:
+            # the baseline moves only when every enabled step succeeded; both steps are
+            # idempotent, so a partly failed compile is simply attempted again next cycle
             s.cases_at_last_compile = s.eligible_cases

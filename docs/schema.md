@@ -63,6 +63,17 @@ Migration 0008 (M6.3) adds two **append-only** tables (triggers `controller_reva
 
 Migration 0009 (M6.4 Phase 1) widens those two tables; no new table, no row rewritten, the append-only triggers unchanged. `controller_revalidation_trials` gains `timeout_origin` (`CAPABILITY` on a `TIMEOUT`, `INFRASTRUCTURE` on an `INFRASTRUCTURE_FAILURE`, otherwise NULL; CHECK) and `provenance` (JSONB object, default `{}`: what the executor attested — executor, model and version, tool versions, verifier id and independence, evidence source, execution id, pool, task family, risk class, verification status; an absent key means *unavailable*), and its `verdict` CHECK accepts `INFRASTRUCTURE_FAILURE` and `EXECUTION_INCOMPLETE`. `controller_revalidation_transitions` gains `gates` (JSONB object, default `{}`: the persisted gate report — `eligible`, `policy_version`, `failed_gates`, `passed_gates`, `evidence_ids`, per-gate `results`, `config_hash`) and its `trigger` CHECK accepts `SUSPENDED`, `OUTAGE_PROBE`, `RESUMED`, `SUSPENSION_TIMEOUT`, `EVIDENCE_EXPIRED`, `GATE_FAILED`. Two CHECKs make recovery depend on a *passing* report rather than a non-null payload: `recovery_needs_passing_gates` (a `RECOVERED` row whose own `config` carries a `recovery` block must have `gates.eligible = 'true'`, a policy version, no failed gate, passed gates, evidence ids and `gates.config_hash = params_hash`) and `gate_failed_not_eligible`. Rows written before 0009 stay valid; the downgrade raises while any row uses the new vocabulary. `params.revalidation.recovery` (outage parameters and gate allow-lists) is omitted from the serialised form when unset.
 
+## Automated learning loop (M6.6, migration 0010)
+
+Two new tables; nothing existing changes. Downgrade refuses while any cycle exists (history is not rewritten).
+
+| Table | Purpose | Key constraints |
+|---|---|---|
+| `learning_cycles` | work queue and run record of the learning and evaluator planes: `plane` (`LEARNING|EVALUATOR`), `status` (`REQUESTED|RUNNING|SUCCEEDED|PARTIAL|FAILED`), `trigger` (`SCHEDULE|API|MANUAL`), `requested_by`, timestamps (`requested_at`, `started_at`, `heartbeat_at`, `finished_at`), `policy_hash` of the frozen `LoopPolicy`, `options`, `summary`, `error` | unique `(tenant_id, cycle_id)`; CHECKs `finished_at` set iff terminal and `started_at` set iff not `REQUESTED`; **partial unique indexes** `uq_learning_cycles_one_running` and `uq_learning_cycles_one_requested` on `(tenant_id, plane)` so at most one RUNNING and one waiting request exist per tenant and plane |
+| `learning_cycle_events` | **append-only** (trigger `learning_cycle_events_append_only`) audit of one cycle's actions: `seq` (unique per cycle), `stage` (`INGEST|COMPILE|BUILD_MEMORY|VALIDATE|SHADOW|CANARY|ACTIVATE|ROLLBACK`), `outcome` (`OK|SKIPPED|BLOCKED|FAILED`), `subject` (`KIND:asset@version`), `tokens`, `wall_ms`, `detail`, `correlation_id` | tenant-scoped FK to `learning_cycles(tenant_id, cycle_id)`; non-negative CHECKs; index on `(tenant_id, subject, stage, outcome)` for bounded-retry counting |
+
+A cycle whose worker stops reporting longer than the lease is marked `FAILED` ("lease expired") and reclaimed; `heartbeat_at` is refreshed by events and by the worker's heartbeat.
+
 ## Schema changes in later milestones
 
 Planned per [fit/gap report §5](./milestone-0-fit-gap-report.md): `experience_cases` (M3), `capabilities*`/evaluation/rollout tables (M3–M4), `memory_items` (M7), `cost_ledger` (G8). Each ships with its own Alembic revision.

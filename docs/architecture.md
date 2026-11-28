@@ -114,6 +114,8 @@ Suggested `TaskSpec` fields:
 
 Never let the executing LLM redefine success criteria after seeing the outcome.
 
+**Implemented HTTP layer (M6.6).** `api/` is a thin FastAPI application over injected ports: bearer API keys map to one tenant and a scope set, `POST /v1/tasks` runs the production path in a fresh real sandbox, and `POST /v1/learning/cycles` only *queues* a learning cycle. It cannot promote an asset (it can roll one back) and its runs are not learning evidence. Contract, security properties and limits: [loop-and-api.md](./loop-and-api.md). Architecture tests confine the web framework to `api/` and forbid it from importing adapters, infrastructure or the cycle code.
+
 ### 4.2 Task analyzer
 Extract structured features: task family/type, environment, relevant error/signal features, novelty estimate, complexity estimate, risk, and required tools. Use deterministic extraction where possible and model classification only where useful. Persist analyzer version and normalized features so experiments can be reproduced.
 
@@ -223,6 +225,9 @@ Store immutable capability versions, current rollout state, dependencies, proven
 
 ### 5.7 Policy trainer
 Begin with offline estimation and rule-based selection. Later train a contextual bandit on logged decisions and verified outcomes. Use safe exploration only for low-risk task classes. Require offline replay, calibration checks, shadow evaluation, canary rollout, and rollback before activating a new policy. Do not train on unverified/self-reported success.
+
+### 5.8 Automated learning loop (implemented, M6.6)
+The learning lifecycle runs as background *cycles* by two workers that are never merged and coordinate only through PostgreSQL: the **learning plane** (`automation/learning_plane.py`; no evaluator access; ingest + compile + build memory, `CANDIDATE` only) and the **evaluator plane** (`automation/evaluator_plane.py`; validate -> shadow -> canary -> activate through the unchanged registries, evaluation engine and promotion policy, one legal step at a time). A `PlaneWorker` claims API-requested cycles or starts due scheduled ones, keeps a heartbeat, and always records how a cycle ended. Cycles and their audited actions are persisted by `adapters/db/loop_store.py` (migration 0010; one RUNNING and one waiting cycle per tenant and plane is enforced by the database). `automation/` is a pure package (`domain`, `ports`, `governance` only); wiring is in `loop_wiring.py`, the CLI is `ee-loop`. The loop decides *when to ask* and bounds the cost of asking (per-cycle evaluations, tokens, seconds, retry limits); it never decides a promotion. See [loop-and-api.md](./loop-and-api.md).
 
 ## 6. Core contracts
 

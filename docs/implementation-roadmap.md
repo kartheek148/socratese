@@ -127,6 +127,9 @@ Implement exactly one milestone per PR. Each milestone must leave the main branc
 - It beats the rule-based baseline on held-out task sequences, or the team documents evidence that it does not.
 - No regression in protected/high-risk scenarios.
 
+### Delivered extensions after Milestone 6 (status)
+M6.1-M6.4 (evidence-driven controller, evidence reliability and drift, controlled revalidation, verification semantics and evidence gates) are documented in the README index. **M6.5/M6.6** (real filesystem environment, dataset v4 with four new families, a real-model comparison run through the automated loop, the `ee-loop` workers, the `learning_cycles` journal and the `ee-api` HTTP layer) are specified and pre-registered in [experiments/real-environment-and-loop-design.md](./experiments/real-environment-and-loop-design.md) and operated per [loop-and-api.md](./loop-and-api.md). They did not start Milestone 7: no predictive memory compiler, no learning from production traffic, no fine-tuning.
+
 ## Milestone 7 — Predictive Memory Compiler integration
 
 **Goal:** Test whether task-aware memory selection adds value beyond existing retrieval and capability reuse.

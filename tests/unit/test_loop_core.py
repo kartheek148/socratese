@@ -149,6 +149,29 @@ def test_a_failed_compile_does_not_advance_the_baseline_so_it_is_retried() -> No
     assert s2.compiled and builder.compiled == 1  # nothing was lost: the next cycle compiles
 
 
+def test_a_partly_failed_compile_is_retried_next_cycle_without_waiting_for_new_experience() -> None:
+    builder = FakeBuilder()
+    builder.fail_compile = RuntimeError("compiler exploded")  # memory still succeeds
+    ing = FakeIngest(cases=9)
+    loop, j = learning(ing, builder)
+    s, _ = run_learning(loop, j)
+    assert s.failures == 1 and builder.memory == 1 and s.status() == CycleStatus.PARTIAL
+    assert s.cases_at_last_compile == 0  # the baseline moves only when every step succeeded
+    builder.fail_compile = None
+    s2, _ = run_learning(loop, j)  # no new cases, yet the failed step is attempted again
+    assert builder.compiled == 1 and s2.compiled and s2.cases_at_last_compile == 9
+    s3, _ = run_learning(loop, j)  # and once everything succeeded the baseline holds
+    assert not s3.compiled and builder.compiled == 1
+
+
+def test_failed_jobs_make_the_cycle_partial() -> None:
+    loop, j = learning(FakeIngest([JobCounts(3, 0, 2)], cases=0), FakeBuilder())
+    s, cycle = run_learning(loop, j)
+    assert (s.jobs_succeeded, s.jobs_failed, s.failures) == (3, 2, 1)
+    assert s.status() == CycleStatus.PARTIAL
+    assert j.events(TENANT, cycle.cycle_id)[0].outcome == Outcome.FAILED
+
+
 def test_ingest_failures_are_journaled_not_raised() -> None:
     ing = FakeIngest(cases=0)
     ing.raise_on_jobs = ConnectionError("db down")
@@ -323,6 +346,25 @@ def test_the_time_budget_stops_starting_new_work() -> None:
     loop, j = evaluator(w, clock=clock, max_cycle_seconds=1.0, max_evaluations_per_cycle=10)
     s, _ = run_eval(loop, j)
     assert 0 < s.evaluated < 4 and s.skipped_budget >= 1
+
+
+def test_the_time_budget_is_spent_at_exactly_the_limit() -> None:
+    w = FakeWorld()
+    w.add(cap("only"))
+    clock = FakeClock(tick_ms=1000)  # the first check sees exactly one second elapsed
+    loop, j = evaluator(w, clock=clock, max_cycle_seconds=1.0)
+    s, _ = run_eval(loop, j)
+    assert s.evaluated == 0 and s.skipped_budget == 1 and not w.calls
+
+
+def test_the_last_missing_observation_is_still_recorded() -> None:
+    w = FakeWorld(required=5)
+    a = w.add(cap("almost"), S.SHADOW)
+    w.obs[(a.key(), "SHADOW")] = 4  # one short of the gate
+    loop, j = evaluator(w)
+    s, _ = run_eval(loop, j)
+    assert w.obs[(a.key(), "SHADOW")] == 5 and w.state[a.key()] == S.ACTIVE
+    assert s.observations == 6  # 1 shadow + 5 canary
 
 
 def test_work_closest_to_done_goes_first_so_a_budget_never_starves_a_nearly_active_asset() -> None:

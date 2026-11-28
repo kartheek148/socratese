@@ -101,11 +101,13 @@ def check_events_are_ordered_counted_and_tenant_scoped(j: CycleJournal, t: str) 
     j.append(_event(cycle.cycle_id, t, 3, Stage.VALIDATE, Outcome.FAILED, subject))
     j.append(_event(cycle.cycle_id, t, 4, Stage.SHADOW, Outcome.FAILED, subject))
     j.append(_event(cycle.cycle_id, t, 5, Stage.VALIDATE, Outcome.OK, subject))
+    j.append(_event(cycle.cycle_id, t, 6, Stage.VALIDATE, Outcome.SKIPPED, subject))
+    j.append(_event(cycle.cycle_id, t, 7, Stage.VALIDATE, Outcome.BLOCKED, subject))
 
     events = j.events(t, cycle.cycle_id)
-    assert [e.seq for e in events] == [1, 2, 3, 4, 5]
+    assert [e.seq for e in events] == [1, 2, 3, 4, 5, 6, 7]
     assert events[0].subject is None and events[1].tokens == 7 and events[1].detail == {"k": 2}
-    assert j.failed_attempts(t, subject, "VALIDATE") == 2  # only FAILED, only this stage
+    assert j.failed_attempts(t, subject, "VALIDATE") == 2  # only FAILED (not OK/SKIPPED/BLOCKED)
     assert j.failed_attempts(t, subject, "SHADOW") == 1
     assert j.failed_attempts(t, subject, "CANARY") == 0
     assert j.failed_attempts(t, "CAPABILITY:cap-x@2", "VALIDATE") == 0  # a new version starts clean
