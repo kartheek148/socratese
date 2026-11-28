@@ -56,14 +56,13 @@ def _serve(args: argparse.Namespace) -> int:
         print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
 
-    import uvicorn
-
     from experience_engine.adapters.artifacts.local_fs import LocalFsArtifactStore
     from experience_engine.adapters.clock import SystemClock
     from experience_engine.adapters.db.engine import InfraSettings, make_engine
     from experience_engine.adapters.llm.decisions import LlmDecisionProvider
     from experience_engine.adapters.llm.fake import HeuristicDecisionProvider
     from experience_engine.api.app import create_app
+    from experience_engine.api.server import serve
     from experience_engine.api_wiring import SqlTaskExecutor, build_services
     from experience_engine.eval_cli import _build_llm
     from experience_engine.evaluation.policy import load_policies
@@ -89,7 +88,7 @@ def _serve(args: argparse.Namespace) -> int:
     )  # rollback only; promotion is the loop's job
     services = build_services(engine=engine, artifacts=artifacts, executor=executor, regs=regs)
     app = create_app(services, keys, expose_docs=bool(os.environ.get("EE_API_DOCS")))
-    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    serve(app, args.host, args.port)
     return 0
 
 
