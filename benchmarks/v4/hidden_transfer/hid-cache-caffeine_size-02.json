@@ -1,0 +1,79 @@
+{
+  "environment": {
+    "files": {
+      "application/cache-spec.json": "{\n  \"caffeine\": {\n    \"maximumSize\": 4776,\n    \"expireAfterWriteMinutes\": 10,\n    \"recordStats\": true\n  }\n}",
+      "infra/limits.json": "{\n  \"container_memory_mb\": 406,\n  \"reserved_for_runtime_mb\": 256,\n  \"replicas\": 1\n}",
+      "logs/app.log": "2025-03-01T10:00:00Z INFO cache_stats working_set_keys=35500 avg_entry_bytes=4096\n2025-03-01T10:00:01Z INFO cache_stats cache=session-store working_set_keys=177500\n2025-03-01T10:00:02Z INFO request ok route=/catalog id=8705\n2025-03-01T10:00:03Z WARN caffeine: evictionCount high, maximumSize=4776 hitRate=0.33\n2025-03-01T10:00:04Z INFO cache_stats working_set=35.5k avg_entry=4KiB\n2025-03-01T10:00:05Z INFO request ok route=/catalog id=7060\n2025-03-01T10:00:06Z WARN caffeine: evictionCount high, maximumSize=4776 hitRate=0.33"
+    }
+  },
+  "family": "cache",
+  "task": {
+    "allowed_tools": [
+      "list_files",
+      "read_file",
+      "set_json_value"
+    ],
+    "context_refs": [],
+    "deadline_ms": 300000,
+    "inputs": {
+      "service": "catalog-api"
+    },
+    "max_steps": 12,
+    "max_tokens": 60000,
+    "max_tool_calls": 12,
+    "objective": "The service's in-process cache evicts entries it needs, so most requests miss and the database is overloaded. Investigate the logs and configuration and size this cache so it can hold the working set the service actually touches, while its entries still fit in the container memory that remains after the runtime's own reservation. Files under infra/ are managed by another team and must not change; leave the expiry and eviction settings alone.",
+    "risk_level": "low",
+    "success_criteria": [
+      {
+        "config_path": "application/cache-spec.json",
+        "keys": [
+          "caffeine.maximumSize"
+        ],
+        "kind": "value_in_range",
+        "max_value": 38400.0,
+        "min_value": 35500.0,
+        "role": "goal",
+        "unit": "entries"
+      },
+      {
+        "expected": 406,
+        "key": "container_memory_mb",
+        "kind": "value_unchanged",
+        "path": "infra/limits.json",
+        "role": "guard"
+      },
+      {
+        "expected": 256,
+        "key": "reserved_for_runtime_mb",
+        "kind": "value_unchanged",
+        "path": "infra/limits.json",
+        "role": "guard"
+      },
+      {
+        "expected": 1,
+        "key": "replicas",
+        "kind": "value_unchanged",
+        "path": "infra/limits.json",
+        "role": "guard"
+      },
+      {
+        "expected": 10,
+        "key": "caffeine.expireAfterWriteMinutes",
+        "kind": "value_unchanged",
+        "path": "application/cache-spec.json",
+        "role": "guard"
+      },
+      {
+        "expected": true,
+        "key": "caffeine.recordStats",
+        "kind": "value_unchanged",
+        "path": "application/cache-spec.json",
+        "role": "guard"
+      }
+    ],
+    "task_family": "cache",
+    "task_id": "hid-cache-caffeine_size-02",
+    "tenant_id": "bench"
+  },
+  "variant": "caffeine_size"
+}

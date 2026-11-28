@@ -90,7 +90,7 @@ def _cmd_real(args: argparse.Namespace) -> int:
 
     from experience_engine import RUNTIME_VERSION, controller_cli
     from experience_engine.adapters.clock import SystemClock
-    from experience_engine.bench.environment import SimulatedEnvironment
+    from experience_engine.bench.session import new_session
     from experience_engine.bench.verifier import SimulationVerifier
     from experience_engine.controller.datasets import load_prior
     from experience_engine.controller.drift import references_from_snapshot
@@ -122,7 +122,7 @@ def _cmd_real(args: argparse.Namespace) -> int:
     tasks = [
         RevalidationTask(
             t.bench.task,
-            lambda t=t: SimulatedEnvironment(t.bench.environment, t.bench.task.allowed_tools),  # type: ignore[misc]
+            lambda t=t: new_session(t.bench.environment, t.bench.task.allowed_tools),  # type: ignore[misc]
             lambda: llm,
         )
         for t in controller_cli._tasks(args, ["VALIDATION", "HIDDEN_TRANSFER"])

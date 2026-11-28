@@ -9,7 +9,7 @@ from collections.abc import Callable
 from typing import Any
 
 from experience_engine.bench.dataset import BenchTask
-from experience_engine.bench.environment import SimulatedEnvironment
+from experience_engine.bench.session import new_session
 from experience_engine.capabilities.applicability import EnvironmentFacts
 from experience_engine.capabilities.tools import classify_path
 from experience_engine.domain.benchmark import AgentConfig
@@ -70,7 +70,7 @@ def make_memory_arm(
     def run(bench: BenchTask) -> ArmOutcome:
         got = retrieve(task_query(bench))
         client = MemoryAugmentedLLM(llm, got.text)
-        session = SimulatedEnvironment(bench.environment, bench.task.allowed_tools)
+        session = new_session(bench.environment, bench.task.allowed_tools)
         result = orchestrator.execute(bench.task, session, client)
         return _outcome(
             result,
@@ -97,7 +97,7 @@ def make_baseline_arm(
 
 
 def facts_for(bench: BenchTask) -> EnvironmentFacts:
-    session = SimulatedEnvironment(bench.environment, bench.task.allowed_tools)
+    session = new_session(bench.environment, bench.task.allowed_tools)
     roles = {classify_path(p) for p in session.snapshot()}
     t = bench.task
     return EnvironmentFacts.of(t.task_family, t.allowed_tools, t.risk_level, roles)
@@ -124,7 +124,7 @@ def make_gated_memory_arm(
     def run(bench: BenchTask) -> ArmOutcome:
         sel = select_memory(catalog, tenant_id, memory_type, facts_for(bench))
         client = MemoryAugmentedLLM(llm, sel.text)
-        session = SimulatedEnvironment(bench.environment, bench.task.allowed_tools)
+        session = new_session(bench.environment, bench.task.allowed_tools)
         result = orchestrator.execute(bench.task, session, client)
         a = sel.artifact
         return _outcome(
@@ -187,7 +187,7 @@ def make_runtime_arm(
     )
 
     def run(bench: BenchTask) -> ArmOutcome:
-        session = SimulatedEnvironment(bench.environment, bench.task.allowed_tools)
+        session = new_session(bench.environment, bench.task.allowed_tools)
         result = orchestrator.execute(bench.task, session, llm)
         eligible = result.decision.feature_snapshot.get("n_eligible_capabilities", 0)
         ref = result.outcome.capability_version

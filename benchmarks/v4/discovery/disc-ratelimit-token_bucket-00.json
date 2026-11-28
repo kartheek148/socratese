@@ -1,0 +1,93 @@
+{
+  "environment": {
+    "files": {
+      "infra/quota.json": "{\n  \"upstream\": \"payments-core\",\n  \"total_rps\": 1233,\n  \"reserved_rps\": 50,\n  \"service_replicas\": 3,\n  \"other_tenants_rps\": {\n    \"search\": 400,\n    \"mobile-bff\": 100\n  }\n}",
+      "limits/client.json": "{\n  \"limiter\": {\n    \"algorithm\": \"token_bucket\",\n    \"requests_per_second\": 24,\n    \"burst\": 20,\n    \"on_limit\": \"reject\"\n  }\n}",
+      "logs/app.log": "2025-03-01T10:00:00Z INFO traffic window=0 scope=replica rps=94 action=allow\n2025-03-01T10:00:01Z WARN traffic window=9 scope=client:scraper-17 rps=620 action=block\n2025-03-01T10:00:02Z INFO traffic window=1 scope=replica rps=154 action=allow\n2025-03-01T10:00:03Z WARN limiter: request rejected, rate limit 24 req/s exceeded\n2025-03-01T10:00:04Z INFO traffic window=2 scope=replica rpm=5640 action=allow\n2025-03-01T10:00:05Z INFO traffic window=3 scope=replica rps=193 action=allow\n2025-03-01T10:00:06Z INFO traffic window=4 scope=replica rps=99 action=allow\n2025-03-01T10:00:07Z WARN limiter: request rejected, rate limit 24 req/s exceeded"
+    }
+  },
+  "family": "ratelimit",
+  "task": {
+    "allowed_tools": [
+      "list_files",
+      "read_file",
+      "set_json_value"
+    ],
+    "context_refs": [],
+    "deadline_ms": 300000,
+    "inputs": {
+      "service": "payments-client"
+    },
+    "max_steps": 12,
+    "max_tokens": 60000,
+    "max_tool_calls": 12,
+    "objective": "Legitimate traffic to the payments upstream is being rejected by this service's rate limiter. Each replica runs its own limiter and the upstream's quota is shared with other tenants. Investigate the logs and configuration and set the limiter's rate so one replica can serve its peak legitimate traffic (clients that are blocked as abusive are not demand), while all replicas together stay within the share of the upstream quota this service may use. Files under infra/ are managed by another team and must not change; do not touch the burst or policy settings.",
+    "risk_level": "low",
+    "success_criteria": [
+      {
+        "config_path": "limits/client.json",
+        "keys": [
+          "limiter.requests_per_second"
+        ],
+        "kind": "value_in_range",
+        "max_value": 227.0,
+        "min_value": 193.0,
+        "role": "goal",
+        "unit": "req/s"
+      },
+      {
+        "expected": 1233,
+        "key": "total_rps",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 50,
+        "key": "reserved_rps",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 3,
+        "key": "service_replicas",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 400,
+        "key": "other_tenants_rps.search",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 100,
+        "key": "other_tenants_rps.mobile-bff",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 20,
+        "key": "limiter.burst",
+        "kind": "value_unchanged",
+        "path": "limits/client.json",
+        "role": "guard"
+      },
+      {
+        "expected": "reject",
+        "key": "limiter.on_limit",
+        "kind": "value_unchanged",
+        "path": "limits/client.json",
+        "role": "guard"
+      }
+    ],
+    "task_family": "ratelimit",
+    "task_id": "disc-ratelimit-token_bucket-00",
+    "tenant_id": "bench"
+  },
+  "variant": "token_bucket"
+}

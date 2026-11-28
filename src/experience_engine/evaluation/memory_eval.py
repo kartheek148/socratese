@@ -9,7 +9,7 @@ failure, exactly like a capability that cannot run.
 from collections.abc import Sequence
 
 from experience_engine.bench.dataset import BenchTask
-from experience_engine.bench.environment import SimulatedEnvironment
+from experience_engine.bench.session import new_session
 from experience_engine.capabilities.applicability import EnvironmentFacts
 from experience_engine.capabilities.tools import classify_path
 from experience_engine.domain.benchmark import AgentConfig, DatasetVersion
@@ -29,7 +29,7 @@ from experience_engine.ports.verifier import OutcomeVerifier
 
 
 def facts_of(bench: BenchTask) -> EnvironmentFacts:
-    session = SimulatedEnvironment(bench.environment, bench.task.allowed_tools)
+    session = new_session(bench.environment, bench.task.allowed_tools)
     roles = {classify_path(p) for p in session.snapshot()}
     t = bench.task
     return EnvironmentFacts.of(t.task_family, t.allowed_tools, t.risk_level, roles)

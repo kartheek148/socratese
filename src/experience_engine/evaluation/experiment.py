@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 from experience_engine.bench.dataset import BenchTask
-from experience_engine.bench.environment import SimulatedEnvironment
+from experience_engine.bench.session import new_session
 from experience_engine.capabilities.applicability import EnvironmentFacts, check_preconditions
 from experience_engine.capabilities.tools import classify_path
 from experience_engine.domain.capability import CapabilityDefinition, TaskFamilyIs
@@ -119,7 +119,7 @@ def applicability_matrix(
         own = next((p.family for p in d.preconditions if isinstance(p, TaskFamilyIs)), "?")
 
         def admits(b: BenchTask, d: CapabilityDefinition = d) -> bool:
-            session = SimulatedEnvironment(b.environment, b.task.allowed_tools)
+            session = new_session(b.environment, b.task.allowed_tools)
             roles = {classify_path(p) for p in session.snapshot()}
             facts = EnvironmentFacts.of(
                 b.task.task_family, b.task.allowed_tools, b.task.risk_level, roles

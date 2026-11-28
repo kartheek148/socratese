@@ -32,6 +32,22 @@ class TimeoutCoversLatencyCriterion(_Criterion):
     max_timeout_ms: int
 
 
+class ValueInRangeCriterion(_Criterion):
+    """Sum of the keys (dotted JSON paths of one file) must lie in [min_value, max_value].
+
+    The generic form of `pool_capacity` for quantities that are not pool capacities (attempt
+    counts, request rates, cache entries, grace periods); added with dataset v4. `unit` is only
+    shown in the verification detail."""
+
+    kind: Literal["value_in_range"] = "value_in_range"
+    role: Literal["goal", "guard"] = "goal"
+    config_path: str
+    keys: list[str] = Field(min_length=1)
+    min_value: float
+    max_value: float
+    unit: str = ""
+
+
 class ValueUnchangedCriterion(_Criterion):
     """Guard: a value that must not be modified by the agent."""
 
@@ -43,7 +59,10 @@ class ValueUnchangedCriterion(_Criterion):
 
 
 SuccessCriterion = Annotated[
-    PoolCapacityCriterion | TimeoutCoversLatencyCriterion | ValueUnchangedCriterion,
+    PoolCapacityCriterion
+    | TimeoutCoversLatencyCriterion
+    | ValueInRangeCriterion
+    | ValueUnchangedCriterion,
     Field(discriminator="kind"),
 ]
 

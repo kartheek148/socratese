@@ -7,6 +7,7 @@ from experience_engine.domain.task import (
     PoolCapacityCriterion,
     TaskSpec,
     TimeoutCoversLatencyCriterion,
+    ValueInRangeCriterion,
     ValueUnchangedCriterion,
 )
 
@@ -42,6 +43,8 @@ class SimulationVerifier:
                 results.append(self._pool(crit, snapshot))
             elif isinstance(crit, TimeoutCoversLatencyCriterion):
                 results.append(self._timeout(crit, snapshot))
+            elif isinstance(crit, ValueInRangeCriterion):
+                results.append(self._range(crit, snapshot))
             else:
                 results.append(self._unchanged(crit, snapshot))
         return results
@@ -77,6 +80,31 @@ class SimulationVerifier:
             role=c.role,
             passed=ok,
             detail=f"capacity={total:g} required in [{c.min_capacity}, {c.max_capacity}]",
+        )
+
+    def _range(self, c: ValueInRangeCriterion, snap: Mapping[str, str]) -> VerificationResult:
+        doc, err = self._load(c.config_path, snap)
+        if err:
+            return VerificationResult(criterion_kind=c.kind, role=c.role, passed=False, detail=err)
+        total = 0.0
+        for key in c.keys:
+            found, raw = get_dotted(doc, key)
+            num = _number(raw) if found else None
+            if num is None or num < 0:
+                return VerificationResult(
+                    criterion_kind=c.kind,
+                    role=c.role,
+                    passed=False,
+                    detail=f"{key} missing or invalid",
+                )
+            total += num
+        ok = c.min_value <= total <= c.max_value
+        unit = f" {c.unit}" if c.unit else ""
+        return VerificationResult(
+            criterion_kind=c.kind,
+            role=c.role,
+            passed=ok,
+            detail=f"value={total:g}{unit} required in [{c.min_value:g}, {c.max_value:g}]",
         )
 
     def _timeout(

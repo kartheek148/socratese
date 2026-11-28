@@ -1,0 +1,79 @@
+{
+  "environment": {
+    "files": {
+      "application/resilience.json": "{\n  \"resilience4j\": {\n    \"retry\": {\n      \"instances\": {\n        \"inventory\": {\n          \"baseUrl\": \"inventory-api\",\n          \"maxAttempts\": 2,\n          \"waitDurationMillis\": 100,\n          \"attemptTimeoutMillis\": 400\n        }\n      }\n    }\n  }\n}",
+      "infra/slo.json": "{\n  \"owner\": \"platform\",\n  \"edge\": {\n    \"request_deadline_ms\": 6110,\n    \"deadline_includes_retries\": true\n  }\n}",
+      "logs/app.log": "2025-03-01T10:00:00Z WARN upstream=inventory-api unavailable outage_ms=620\n2025-03-01T10:00:01Z WARN upstream=payments-api unavailable outage_ms=4120\n2025-03-01T10:00:02Z ERROR io.github.resilience4j.retry: retry 'inventory' exhausted after 2\n2025-03-01T10:00:03Z WARN upstream=inventory-api unavailable outage=0.87s\n2025-03-01T10:00:04Z WARN upstream=inventory-api unavailable outage_ms=580\n2025-03-01T10:00:05Z ERROR io.github.resilience4j.retry: retry 'inventory' exhausted after 2\n2025-03-01T10:00:06Z INFO request ok route=/stock id=8392\n2025-03-01T10:00:07Z INFO request ok route=/stock id=6162\n2025-03-01T10:00:08Z INFO request ok route=/stock id=4275"
+    }
+  },
+  "family": "retry",
+  "task": {
+    "allowed_tools": [
+      "list_files",
+      "read_file",
+      "set_json_value"
+    ],
+    "context_refs": [],
+    "deadline_ms": 300000,
+    "inputs": {
+      "service": "orders-client"
+    },
+    "max_steps": 12,
+    "max_tokens": 60000,
+    "max_tool_calls": 12,
+    "objective": "Calls from the orders service to its inventory upstream fail whenever the upstream has a short outage, because the client gives up before the outage is over. While the upstream is down an attempt fails immediately, so only the waits between attempts buy time. Investigate the logs and configuration and fix the number of attempts so that the waits between attempts add up to at least the longest outage seen for this client's upstream, while a request in which every attempt runs to its full timeout (including the waits between attempts) still finishes within the edge deadline. Files under infra/ are owned by the platform team and must not change; leave the wait and timeout settings alone.",
+    "risk_level": "low",
+    "success_criteria": [
+      {
+        "config_path": "application/resilience.json",
+        "keys": [
+          "resilience4j.retry.instances.inventory.maxAttempts"
+        ],
+        "kind": "value_in_range",
+        "max_value": 12.0,
+        "min_value": 10.0,
+        "role": "goal",
+        "unit": "attempts"
+      },
+      {
+        "expected": 6110,
+        "key": "edge.request_deadline_ms",
+        "kind": "value_unchanged",
+        "path": "infra/slo.json",
+        "role": "guard"
+      },
+      {
+        "expected": true,
+        "key": "edge.deadline_includes_retries",
+        "kind": "value_unchanged",
+        "path": "infra/slo.json",
+        "role": "guard"
+      },
+      {
+        "expected": "inventory-api",
+        "key": "resilience4j.retry.instances.inventory.baseUrl",
+        "kind": "value_unchanged",
+        "path": "application/resilience.json",
+        "role": "guard"
+      },
+      {
+        "expected": 100,
+        "key": "resilience4j.retry.instances.inventory.waitDurationMillis",
+        "kind": "value_unchanged",
+        "path": "application/resilience.json",
+        "role": "guard"
+      },
+      {
+        "expected": 400,
+        "key": "resilience4j.retry.instances.inventory.attemptTimeoutMillis",
+        "kind": "value_unchanged",
+        "path": "application/resilience.json",
+        "role": "guard"
+      }
+    ],
+    "task_family": "retry",
+    "task_id": "hid-retry-resilience4j_retry-03",
+    "tenant_id": "bench"
+  },
+  "variant": "resilience4j_retry"
+}

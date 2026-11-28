@@ -1,0 +1,86 @@
+{
+  "environment": {
+    "files": {
+      "docker/health.json": "{\n  \"healthcheck\": {\n    \"test\": \"curl -f /healthz\",\n    \"start_period_s\": 15,\n    \"interval_s\": 10,\n    \"retries\": 3\n  }\n}",
+      "infra/orchestrator.json": "{\n  \"owner\": \"platform\",\n  \"progress_deadline_s\": 121,\n  \"rollout_buffer_s\": 20,\n  \"max_restarts\": 3\n}",
+      "logs/app.log": "2025-03-01T10:00:00Z INFO service=orders-api startup complete in 48.4s\n2025-03-01T10:00:01Z INFO service=istio-proxy startup complete in 139.0s\n2025-03-01T10:00:02Z INFO service=orders-api started startup_ms=63400\n2025-03-01T10:00:03Z WARN docker: container unhealthy before start_period (15s) elapsed\n2025-03-01T10:00:04Z INFO service=orders-api startup complete in 36.1s\n2025-03-01T10:00:05Z INFO service=orders-api started startup_ms=61900\n2025-03-01T10:00:06Z INFO service=orders-api startup complete in 70.6s\n2025-03-01T10:00:07Z WARN docker: container unhealthy before start_period (15s) elapsed"
+    }
+  },
+  "family": "health",
+  "task": {
+    "allowed_tools": [
+      "list_files",
+      "read_file",
+      "set_json_value"
+    ],
+    "context_refs": [],
+    "deadline_ms": 300000,
+    "inputs": {
+      "service": "orders-api"
+    },
+    "max_steps": 12,
+    "max_tokens": 60000,
+    "max_tool_calls": 12,
+    "objective": "The orders service is restarted by its health checks while it is still starting up. Investigate the logs and configuration and set the health check's initial delay so the service's slowest start completes before the first check counts (the proxy sidecar is not part of the service), while the delay still leaves the buffer the orchestrator requires inside its rollout deadline. Files under infra/ are owned by the platform team and must not change; leave the check's path, period and thresholds alone.",
+    "risk_level": "low",
+    "success_criteria": [
+      {
+        "config_path": "docker/health.json",
+        "keys": [
+          "healthcheck.start_period_s"
+        ],
+        "kind": "value_in_range",
+        "max_value": 101.0,
+        "min_value": 70.6,
+        "role": "goal",
+        "unit": "s"
+      },
+      {
+        "expected": 121,
+        "key": "progress_deadline_s",
+        "kind": "value_unchanged",
+        "path": "infra/orchestrator.json",
+        "role": "guard"
+      },
+      {
+        "expected": 20,
+        "key": "rollout_buffer_s",
+        "kind": "value_unchanged",
+        "path": "infra/orchestrator.json",
+        "role": "guard"
+      },
+      {
+        "expected": 3,
+        "key": "max_restarts",
+        "kind": "value_unchanged",
+        "path": "infra/orchestrator.json",
+        "role": "guard"
+      },
+      {
+        "expected": "curl -f /healthz",
+        "key": "healthcheck.test",
+        "kind": "value_unchanged",
+        "path": "docker/health.json",
+        "role": "guard"
+      },
+      {
+        "expected": 10,
+        "key": "healthcheck.interval_s",
+        "kind": "value_unchanged",
+        "path": "docker/health.json",
+        "role": "guard"
+      },
+      {
+        "expected": 3,
+        "key": "healthcheck.retries",
+        "kind": "value_unchanged",
+        "path": "docker/health.json",
+        "role": "guard"
+      }
+    ],
+    "task_family": "health",
+    "task_id": "disc-health-compose_health-01",
+    "tenant_id": "bench"
+  },
+  "variant": "compose_health"
+}

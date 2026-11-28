@@ -122,7 +122,7 @@ def make_baseline_store(
     """Store for the standard baseline agent. The provider ignores `seed`, so it is not part of the
     identity (the repetition index already is); every other setting is."""
     from experience_engine import RUNTIME_VERSION
-    from experience_engine.bench.environment import ENVIRONMENT_VERSION
+    from experience_engine.bench.session import current_environment_version
     from experience_engine.execution.protocol import PROMPT_VERSION
 
     return BaselineStore(
@@ -132,7 +132,7 @@ def make_baseline_store(
             prompt_version=PROMPT_VERSION,
             runtime_version=RUNTIME_VERSION,
             verifier_version=verifier_version,
-            environment_version=ENVIRONMENT_VERSION,
+            environment_version=current_environment_version(),
             agent_config_id="baseline-agent",
         ),
     )

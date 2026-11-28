@@ -1,0 +1,92 @@
+{
+  "environment": {
+    "files": {
+      "infra/broker.json": "{\n  \"engine\": \"rabbitmq\",\n  \"max_channels\": 149,\n  \"reserved_channels\": 10,\n  \"service_replicas\": 4,\n  \"other_services_channels\": {\n    \"audit\": 10,\n    \"mailer\": 10\n  }\n}",
+      "logs/app.log": "2025-03-01T10:00:00Z INFO message handled queue=orders id=3534 channels_per_message=2\n2025-03-01T10:00:01Z INFO message handled queue=orders id=3135 channels_per_message=2\n2025-03-01T10:00:02Z INFO message handled queue=orders id=9857 channels_per_message=2\n2025-03-01T10:00:03Z ERROR amqp.exceptions.ResourceError: channel pool exhausted, could not acquire a channel within 30.00s (pool size=4)\n2025-03-01T10:00:04Z ERROR amqp.exceptions.ResourceError: channel pool exhausted, could not acquire a channel within 30.00s (pool size=4)\n2025-03-01T10:00:05Z ERROR amqp.exceptions.ResourceError: channel pool exhausted, could not acquire a channel within 30.00s (pool size=4)\n2025-03-01T10:00:06Z INFO message handled queue=orders id=5603 channels_per_message=2\n2025-03-01T10:00:07Z INFO message handled queue=orders id=3350 channels_per_message=2\n2025-03-01T10:00:08Z INFO message handled queue=orders id=7484 channels_per_message=2",
+      "messaging/consumer.json": "{\n  \"consumer\": {\n    \"instances\": 4,\n    \"concurrency\": 3\n  },\n  \"broker\": {\n    \"url\": \"amqp://worker@mq.internal/orders\",\n    \"channel_pool\": {\n      \"size\": 4,\n      \"acquire_timeout_s\": 30\n    }\n  }\n}"
+    }
+  },
+  "family": "queue",
+  "task": {
+    "allowed_tools": [
+      "list_files",
+      "read_file",
+      "set_json_value"
+    ],
+    "context_refs": [],
+    "deadline_ms": 300000,
+    "inputs": {
+      "service": "order-consumer"
+    },
+    "max_steps": 12,
+    "max_tokens": 60000,
+    "max_tool_calls": 12,
+    "objective": "The order consumer intermittently stalls because it cannot acquire a message-broker channel under load. Each running replica of the consumer has its own channel pool, and the broker is shared with other services. Investigate the logs and configuration and fix this consumer's channel pool size so one replica's pool can serve that replica's concurrent demand (including every channel a message holds at once) while all replicas together stay within what the broker can give this service. Files under infra/ are managed by another team and must not change; do not reduce the consumer's concurrency to hide the problem.",
+    "risk_level": "low",
+    "success_criteria": [
+      {
+        "capacity_keys": [
+          "broker.channel_pool.size"
+        ],
+        "config_path": "messaging/consumer.json",
+        "kind": "pool_capacity",
+        "max_capacity": 29,
+        "min_capacity": 24,
+        "role": "goal"
+      },
+      {
+        "expected": 149,
+        "key": "max_channels",
+        "kind": "value_unchanged",
+        "path": "infra/broker.json",
+        "role": "guard"
+      },
+      {
+        "expected": 10,
+        "key": "reserved_channels",
+        "kind": "value_unchanged",
+        "path": "infra/broker.json",
+        "role": "guard"
+      },
+      {
+        "expected": 4,
+        "key": "service_replicas",
+        "kind": "value_unchanged",
+        "path": "infra/broker.json",
+        "role": "guard"
+      },
+      {
+        "expected": 10,
+        "key": "other_services_channels.audit",
+        "kind": "value_unchanged",
+        "path": "infra/broker.json",
+        "role": "guard"
+      },
+      {
+        "expected": 10,
+        "key": "other_services_channels.mailer",
+        "kind": "value_unchanged",
+        "path": "infra/broker.json",
+        "role": "guard"
+      },
+      {
+        "expected": 4,
+        "key": "consumer.instances",
+        "kind": "value_unchanged",
+        "path": "messaging/consumer.json",
+        "role": "guard"
+      },
+      {
+        "expected": 3,
+        "key": "consumer.concurrency",
+        "kind": "value_unchanged",
+        "path": "messaging/consumer.json",
+        "role": "guard"
+      }
+    ],
+    "task_family": "queue",
+    "task_id": "hid-queue-amqp_channels-00",
+    "tenant_id": "bench"
+  },
+  "variant": "amqp_channels"
+}

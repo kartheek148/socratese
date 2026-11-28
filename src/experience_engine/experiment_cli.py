@@ -32,7 +32,7 @@ from experience_engine.adapters.db.experience_store import SqlExperienceStore
 from experience_engine.adapters.db.memory_catalog import SqlActiveMemoryCatalog, StaticMemoryCatalog
 from experience_engine.adapters.db.registry_store import SqlRegistryStore
 from experience_engine.bench.dataset import DatasetLoader, EvaluatorAccess
-from experience_engine.bench.environment import ENVIRONMENT_VERSION
+from experience_engine.bench.session import current_environment_version
 from experience_engine.bench.verifier import SimulationVerifier
 from experience_engine.domain.benchmark import AgentConfig, DatasetVersion, ModelSettings, Split
 from experience_engine.domain.capability import (
@@ -463,7 +463,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         memory_assets=memory_assets,
         asset_states=sorted(s.value for s in asset_states),
         ungated_families=sorted(ungated),
-        notes=[f"environment {ENVIRONMENT_VERSION}"],
+        notes=[f"environment {current_environment_version()}"],
     )
     result = ExperimentResult(
         config=config,

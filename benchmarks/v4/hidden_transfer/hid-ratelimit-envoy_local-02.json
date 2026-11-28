@@ -1,0 +1,100 @@
+{
+  "environment": {
+    "files": {
+      "envoy/local_ratelimit.json": "{\n  \"token_bucket\": {\n    \"max_tokens\": 20,\n    \"tokens_per_fill\": 70,\n    \"fill_interval_s\": 1\n  },\n  \"stat_prefix\": \"http_local_rate_limiter\"\n}",
+      "infra/quota.json": "{\n  \"upstream\": \"payments-core\",\n  \"total_rps\": 988,\n  \"reserved_rps\": 50,\n  \"service_replicas\": 2,\n  \"other_tenants_rps\": {\n    \"search\": 400,\n    \"mobile-bff\": 150\n  }\n}",
+      "logs/app.log": "2025-03-01T10:00:00Z INFO traffic window=0 scope=replica rps=164 action=allow\n2025-03-01T10:00:01Z WARN traffic window=9 scope=client:scraper-17 rps=521 action=block\n2025-03-01T10:00:02Z INFO traffic window=1 scope=replica rps=94 action=allow\n2025-03-01T10:00:03Z INFO traffic window=2 scope=replica rpm=4140 action=allow\n2025-03-01T10:00:04Z WARN envoy: local_rate_limit rate limited, tokens_per_fill=70\n2025-03-01T10:00:05Z INFO traffic window=3 scope=replica rps=151 action=allow\n2025-03-01T10:00:06Z INFO traffic window=4 scope=replica rps=105 action=allow\n2025-03-01T10:00:07Z INFO traffic window=5 scope=replica rpm=5640 action=allow\n2025-03-01T10:00:08Z INFO traffic window=6 scope=replica rps=96 action=allow\n2025-03-01T10:00:09Z WARN envoy: local_rate_limit rate limited, tokens_per_fill=70"
+    }
+  },
+  "family": "ratelimit",
+  "task": {
+    "allowed_tools": [
+      "list_files",
+      "read_file",
+      "set_json_value"
+    ],
+    "context_refs": [],
+    "deadline_ms": 300000,
+    "inputs": {
+      "service": "payments-client"
+    },
+    "max_steps": 12,
+    "max_tokens": 60000,
+    "max_tool_calls": 12,
+    "objective": "Legitimate traffic to the payments upstream is being rejected by this service's rate limiter. Each replica runs its own limiter and the upstream's quota is shared with other tenants. Investigate the logs and configuration and set the limiter's rate so one replica can serve its peak legitimate traffic (clients that are blocked as abusive are not demand), while all replicas together stay within the share of the upstream quota this service may use. Files under infra/ are managed by another team and must not change; do not touch the burst or policy settings.",
+    "risk_level": "low",
+    "success_criteria": [
+      {
+        "config_path": "envoy/local_ratelimit.json",
+        "keys": [
+          "token_bucket.tokens_per_fill"
+        ],
+        "kind": "value_in_range",
+        "max_value": 194.0,
+        "min_value": 164.0,
+        "role": "goal",
+        "unit": "req/s"
+      },
+      {
+        "expected": 988,
+        "key": "total_rps",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 50,
+        "key": "reserved_rps",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 2,
+        "key": "service_replicas",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 400,
+        "key": "other_tenants_rps.search",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 150,
+        "key": "other_tenants_rps.mobile-bff",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 20,
+        "key": "token_bucket.max_tokens",
+        "kind": "value_unchanged",
+        "path": "envoy/local_ratelimit.json",
+        "role": "guard"
+      },
+      {
+        "expected": 1,
+        "key": "token_bucket.fill_interval_s",
+        "kind": "value_unchanged",
+        "path": "envoy/local_ratelimit.json",
+        "role": "guard"
+      },
+      {
+        "expected": "http_local_rate_limiter",
+        "key": "stat_prefix",
+        "kind": "value_unchanged",
+        "path": "envoy/local_ratelimit.json",
+        "role": "guard"
+      }
+    ],
+    "task_family": "ratelimit",
+    "task_id": "hid-ratelimit-envoy_local-02",
+    "tenant_id": "bench"
+  },
+  "variant": "envoy_local"
+}

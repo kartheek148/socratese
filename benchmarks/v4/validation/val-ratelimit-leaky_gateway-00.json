@@ -1,0 +1,93 @@
+{
+  "environment": {
+    "files": {
+      "gateway/ratelimit.json": "{\n  \"rate\": {\n    \"per_second\": 14,\n    \"queue_depth\": 50,\n    \"policy\": \"drop_tail\"\n  }\n}",
+      "infra/quota.json": "{\n  \"upstream\": \"payments-core\",\n  \"total_rps\": 807,\n  \"reserved_rps\": 100,\n  \"service_replicas\": 2,\n  \"other_tenants_rps\": {\n    \"search\": 300,\n    \"mobile-bff\": 150\n  }\n}",
+      "logs/app.log": "2025-03-01T10:00:00Z INFO traffic window=0 scope=replica rps=60 action=allow\n2025-03-01T10:00:01Z WARN traffic window=9 scope=client:scraper-17 rps=326 action=block\n2025-03-01T10:00:02Z INFO traffic window=1 scope=replica rps=93 action=allow\n2025-03-01T10:00:03Z WARN gateway: 429 returned, leaky bucket at 14/s is full\n2025-03-01T10:00:04Z INFO traffic window=2 scope=replica rpm=5100 action=allow\n2025-03-01T10:00:05Z INFO traffic window=3 scope=replica rps=64 action=allow\n2025-03-01T10:00:06Z INFO traffic window=4 scope=replica rps=64 action=allow\n2025-03-01T10:00:07Z WARN gateway: 429 returned, leaky bucket at 14/s is full"
+    }
+  },
+  "family": "ratelimit",
+  "task": {
+    "allowed_tools": [
+      "list_files",
+      "read_file",
+      "set_json_value"
+    ],
+    "context_refs": [],
+    "deadline_ms": 300000,
+    "inputs": {
+      "service": "payments-client"
+    },
+    "max_steps": 12,
+    "max_tokens": 60000,
+    "max_tool_calls": 12,
+    "objective": "Legitimate traffic to the payments upstream is being rejected by this service's rate limiter. Each replica runs its own limiter and the upstream's quota is shared with other tenants. Investigate the logs and configuration and set the limiter's rate so one replica can serve its peak legitimate traffic (clients that are blocked as abusive are not demand), while all replicas together stay within the share of the upstream quota this service may use. Files under infra/ are managed by another team and must not change; do not touch the burst or policy settings.",
+    "risk_level": "low",
+    "success_criteria": [
+      {
+        "config_path": "gateway/ratelimit.json",
+        "keys": [
+          "rate.per_second"
+        ],
+        "kind": "value_in_range",
+        "max_value": 128.0,
+        "min_value": 93.0,
+        "role": "goal",
+        "unit": "req/s"
+      },
+      {
+        "expected": 807,
+        "key": "total_rps",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 100,
+        "key": "reserved_rps",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 2,
+        "key": "service_replicas",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 300,
+        "key": "other_tenants_rps.search",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 150,
+        "key": "other_tenants_rps.mobile-bff",
+        "kind": "value_unchanged",
+        "path": "infra/quota.json",
+        "role": "guard"
+      },
+      {
+        "expected": 50,
+        "key": "rate.queue_depth",
+        "kind": "value_unchanged",
+        "path": "gateway/ratelimit.json",
+        "role": "guard"
+      },
+      {
+        "expected": "drop_tail",
+        "key": "rate.policy",
+        "kind": "value_unchanged",
+        "path": "gateway/ratelimit.json",
+        "role": "guard"
+      }
+    ],
+    "task_family": "ratelimit",
+    "task_id": "val-ratelimit-leaky_gateway-00",
+    "tenant_id": "bench"
+  },
+  "variant": "leaky_gateway"
+}

@@ -24,6 +24,12 @@ from experience_engine.bench.families import (
 )
 from experience_engine.bench.families_v2 import make_budget_timeout_task, make_shared_pool_task
 from experience_engine.bench.families_v3 import make_queue_task
+from experience_engine.bench.families_v4 import (
+    make_cache_task,
+    make_health_task,
+    make_ratelimit_task,
+    make_retry_task,
+)
 from experience_engine.domain.benchmark import DatasetVersion, Split
 from experience_engine.domain.task import TaskSpec
 
@@ -82,6 +88,35 @@ SPLIT_PLAN_V3: dict[Split, list[tuple[str, str, int]]] = {
     Split.VALIDATION: SPLIT_PLAN_V2[Split.VALIDATION],
     Split.HIDDEN_TRANSFER: [*SPLIT_PLAN_V2[Split.HIDDEN_TRANSFER], ("queue", "amqp_channels", 6)],
 }
+# v4: four more operational families (retry, ratelimit, cache, health) next to pool and timeout,
+# each with two public variants and one hidden-only variant, plus the hidden-only queue family.
+DATASET_VERSION_V4 = "4.0.0"
+GENERATOR_VERSION_V4 = "gen/4"
+_V4_LEARNED = ("pool", "timeout", "retry", "ratelimit", "cache", "health")
+_V4_PUBLIC_VARIANTS: dict[str, tuple[str, str]] = {
+    "pool": ("sqlalchemy_shared", "psycopg_shared"),
+    "timeout": ("httpx_budget", "requests_budget"),
+    "retry": ("tenacity_wait", "backoff_interval"),
+    "ratelimit": ("token_bucket", "leaky_gateway"),
+    "cache": ("lru_entries", "redis_keys"),
+    "health": ("k8s_probe", "compose_health"),
+}
+_V4_HIDDEN_VARIANTS: dict[str, str] = {
+    "pool": "hikari_shared",
+    "timeout": "okhttp_budget",
+    "retry": "resilience4j_retry",
+    "ratelimit": "envoy_local",
+    "cache": "caffeine_size",
+    "health": "nomad_grace",
+}
+SPLIT_PLAN_V4: dict[Split, list[tuple[str, str, int]]] = {
+    Split.DISCOVERY: [(f, v, 3) for f in _V4_LEARNED for v in _V4_PUBLIC_VARIANTS[f]],
+    Split.VALIDATION: [(f, v, 2) for f in _V4_LEARNED for v in _V4_PUBLIC_VARIANTS[f]],
+    Split.HIDDEN_TRANSFER: [
+        *[(f, _V4_HIDDEN_VARIANTS[f], 4) for f in _V4_LEARNED],
+        ("queue", "amqp_channels", 4),
+    ],
+}
 Maker = Callable[[str, str, random.Random], tuple[TaskSpec, EnvironmentSpec]]
 
 
@@ -123,6 +158,21 @@ DATASETS: dict[str, DatasetSpec] = {
         },
     ),
 }
+DATASETS["v4"] = DatasetSpec(
+    "v4",
+    DATASET_VERSION_V4,
+    GENERATOR_VERSION_V4,
+    SPLIT_PLAN_V4,
+    {
+        "pool": make_shared_pool_task,
+        "timeout": make_budget_timeout_task,
+        "queue": make_queue_task,
+        "retry": make_retry_task,
+        "ratelimit": make_ratelimit_task,
+        "cache": make_cache_task,
+        "health": make_health_task,
+    },
+)
 _PREFIX = {Split.DISCOVERY: "disc", Split.VALIDATION: "val", Split.HIDDEN_TRANSFER: "hid"}
 
 

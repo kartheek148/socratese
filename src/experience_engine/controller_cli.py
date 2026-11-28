@@ -36,7 +36,7 @@ from experience_engine.adapters.db.engine import InfraSettings, make_engine
 from experience_engine.adapters.db.registry_store import SqlRegistryStore
 from experience_engine.adapters.db.run_lifecycle import SqlRunLifecycle
 from experience_engine.bench.dataset import BenchTask, DatasetLoader, EvaluatorAccess
-from experience_engine.bench.environment import ENVIRONMENT_VERSION, SimulatedEnvironment
+from experience_engine.bench.session import current_environment_version, new_session
 from experience_engine.bench.verifier import SimulationVerifier
 from experience_engine.controller.datasets import (
     EnvReport,
@@ -162,7 +162,7 @@ def _registry_prior(args: argparse.Namespace, params: ControllerParams) -> Paire
         tenant_id=args.tenant,
         runtime_version=RUNTIME_VERSION,
         verifier_version=SimulationVerifier().version,
-        environment_version=ENVIRONMENT_VERSION,
+        environment_version=current_environment_version(),
         n_min_pairs=params.evidence.n_min_pairs,
         max_age_days=params.drift.max_evidence_age_days if params.drift else None,
         now=SystemClock().now(),
@@ -646,7 +646,7 @@ def _cmd_paired_run(args: argparse.Namespace) -> int:
         evaluator_version="m6-paired/1",
         mode="stress",
         notes=[
-            f"environment {ENVIRONMENT_VERSION}",
+            f"environment {current_environment_version()}",
             f"stress-fixture portfolio {args.portfolio!r} (hand-authored, never promoted)",
         ],
     )
@@ -708,7 +708,7 @@ def _cmd_live(args: argparse.Namespace) -> int:
         try:
             r = orchestrator.execute(
                 b.task,
-                SimulatedEnvironment(b.environment, b.task.allowed_tools),
+                new_session(b.environment, b.task.allowed_tools),
                 llm,
                 run_tags={"stress_fixture": args.portfolio, "variant": b.variant},
             )

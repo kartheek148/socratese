@@ -11,7 +11,7 @@ from experience_engine.adapters.clock import SystemClock
 from experience_engine.adapters.db.controller_store import SqlControllerPolicyStore, SqlDecisionLog
 from experience_engine.adapters.db.drift_store import SqlDriftLog
 from experience_engine.adapters.db.engine import InfraSettings, make_engine
-from experience_engine.bench.environment import ENVIRONMENT_VERSION
+from experience_engine.bench.session import current_environment_version
 from experience_engine.bench.verifier import SimulationVerifier
 from experience_engine.controller.drift import parse_paired_key, reference_of
 from experience_engine.controller.drift_service import (
@@ -145,7 +145,7 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
         tenant_id=args.tenant,
         runtime_version=RUNTIME_VERSION,
         verifier_version=SimulationVerifier().version,
-        environment_version=ENVIRONMENT_VERSION,
+        environment_version=current_environment_version(),
         n_min_pairs=ev.n_min_pairs if ev else 30,
         max_age_days=d.params.drift.max_evidence_age_days if d.params.drift else None,
         now=SystemClock().now(),

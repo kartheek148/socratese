@@ -2,7 +2,7 @@ from collections.abc import Callable, Sequence
 
 from experience_engine import RUNTIME_VERSION
 from experience_engine.bench.dataset import BenchTask
-from experience_engine.bench.environment import ENVIRONMENT_VERSION, SimulatedEnvironment
+from experience_engine.bench.session import current_environment_version, new_session
 from experience_engine.domain.benchmark import AgentConfig, BenchmarkRunRecord, DatasetVersion
 from experience_engine.domain.redaction import Redactor
 from experience_engine.execution.capability_runtime import CapabilityRuntime
@@ -56,7 +56,7 @@ def run_benchmark(
     records: list[BenchmarkRunRecord] = []
     for bench_task in tasks:
         task = bench_task.task
-        session = SimulatedEnvironment(bench_task.environment, task.allowed_tools)
+        session = new_session(bench_task.environment, task.allowed_tools)
         result = orchestrator.execute(
             task,
             session,
@@ -79,7 +79,7 @@ def run_benchmark(
             config=config,
             runtime_version=RUNTIME_VERSION,
             verifier_version=verifier.version,
-            environment_version=ENVIRONMENT_VERSION,
+            environment_version=current_environment_version(),
             tags={
                 "family": bench_task.family,
                 "variant": bench_task.variant,

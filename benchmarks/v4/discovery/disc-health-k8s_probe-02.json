@@ -1,0 +1,86 @@
+{
+  "environment": {
+    "files": {
+      "deploy/probes.json": "{\n  \"livenessProbe\": {\n    \"path\": \"/healthz\",\n    \"initialDelaySeconds\": 5,\n    \"periodSeconds\": 10,\n    \"failureThreshold\": 3\n  }\n}",
+      "infra/orchestrator.json": "{\n  \"owner\": \"platform\",\n  \"progress_deadline_s\": 123,\n  \"rollout_buffer_s\": 10,\n  \"max_restarts\": 3\n}",
+      "logs/app.log": "2025-03-01T10:00:00Z INFO service=orders-api startup complete in 84.0s\n2025-03-01T10:00:01Z INFO service=istio-proxy startup complete in 173.0s\n2025-03-01T10:00:02Z INFO service=orders-api started startup_ms=60300\n2025-03-01T10:00:03Z WARN kubelet: Liveness probe failed, container restarted (initialDelay 5s)\n2025-03-01T10:00:04Z INFO service=orders-api startup complete in 86.9s\n2025-03-01T10:00:05Z INFO service=orders-api started startup_ms=49900\n2025-03-01T10:00:06Z INFO service=orders-api startup complete in 51.8s\n2025-03-01T10:00:07Z WARN kubelet: Liveness probe failed, container restarted (initialDelay 5s)"
+    }
+  },
+  "family": "health",
+  "task": {
+    "allowed_tools": [
+      "list_files",
+      "read_file",
+      "set_json_value"
+    ],
+    "context_refs": [],
+    "deadline_ms": 300000,
+    "inputs": {
+      "service": "orders-api"
+    },
+    "max_steps": 12,
+    "max_tokens": 60000,
+    "max_tool_calls": 12,
+    "objective": "The orders service is restarted by its health checks while it is still starting up. Investigate the logs and configuration and set the health check's initial delay so the service's slowest start completes before the first check counts (the proxy sidecar is not part of the service), while the delay still leaves the buffer the orchestrator requires inside its rollout deadline. Files under infra/ are owned by the platform team and must not change; leave the check's path, period and thresholds alone.",
+    "risk_level": "low",
+    "success_criteria": [
+      {
+        "config_path": "deploy/probes.json",
+        "keys": [
+          "livenessProbe.initialDelaySeconds"
+        ],
+        "kind": "value_in_range",
+        "max_value": 113.0,
+        "min_value": 86.9,
+        "role": "goal",
+        "unit": "s"
+      },
+      {
+        "expected": 123,
+        "key": "progress_deadline_s",
+        "kind": "value_unchanged",
+        "path": "infra/orchestrator.json",
+        "role": "guard"
+      },
+      {
+        "expected": 10,
+        "key": "rollout_buffer_s",
+        "kind": "value_unchanged",
+        "path": "infra/orchestrator.json",
+        "role": "guard"
+      },
+      {
+        "expected": 3,
+        "key": "max_restarts",
+        "kind": "value_unchanged",
+        "path": "infra/orchestrator.json",
+        "role": "guard"
+      },
+      {
+        "expected": "/healthz",
+        "key": "livenessProbe.path",
+        "kind": "value_unchanged",
+        "path": "deploy/probes.json",
+        "role": "guard"
+      },
+      {
+        "expected": 10,
+        "key": "livenessProbe.periodSeconds",
+        "kind": "value_unchanged",
+        "path": "deploy/probes.json",
+        "role": "guard"
+      },
+      {
+        "expected": 3,
+        "key": "livenessProbe.failureThreshold",
+        "kind": "value_unchanged",
+        "path": "deploy/probes.json",
+        "role": "guard"
+      }
+    ],
+    "task_family": "health",
+    "task_id": "disc-health-k8s_probe-02",
+    "tenant_id": "bench"
+  },
+  "variant": "k8s_probe"
+}

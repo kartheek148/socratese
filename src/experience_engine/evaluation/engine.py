@@ -15,7 +15,8 @@ from typing import Protocol
 
 from experience_engine import RUNTIME_VERSION
 from experience_engine.bench.dataset import BenchTask
-from experience_engine.bench.environment import ENVIRONMENT_VERSION, EnvironmentSpec
+from experience_engine.bench.environment import EnvironmentSpec
+from experience_engine.bench.session import current_environment_version
 from experience_engine.capabilities.tools import classify_path
 from experience_engine.domain.benchmark import DatasetVersion
 from experience_engine.domain.capability import (
@@ -181,7 +182,7 @@ def _config_hash(plan: EvaluationPlan, seeds: list[int]) -> str:
         "model": plan.model_settings,
         "runtime": RUNTIME_VERSION,
         "verifier": plan.verifier_version,
-        "environment": ENVIRONMENT_VERSION,
+        "environment": current_environment_version(),
         "evaluator": EVALUATOR_VERSION,
         "stages": plan.stages.config() if plan.stages else None,
         "treatment": plan.treatment.value,
@@ -479,7 +480,7 @@ def evaluate(plan: EvaluationPlan) -> EvaluationReport:
         seeds=seeds,
         runtime_version=RUNTIME_VERSION,
         verifier_version=plan.verifier_version,
-        environment_version=ENVIRONMENT_VERSION,
+        environment_version=current_environment_version(),
         evaluator_version=EVALUATOR_VERSION,
         started_at=started,
         completed_at=plan.clock.now(),

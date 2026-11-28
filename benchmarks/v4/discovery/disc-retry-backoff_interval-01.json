@@ -1,0 +1,79 @@
+{
+  "environment": {
+    "files": {
+      "config/http_client.json": "{\n  \"service\": {\n    \"upstream\": \"inventory-api\",\n    \"name\": \"orders\"\n  },\n  \"retries\": {\n    \"tries\": 2,\n    \"interval_ms\": 100,\n    \"call_timeout_ms\": 400\n  }\n}",
+      "infra/slo.json": "{\n  \"owner\": \"platform\",\n  \"edge\": {\n    \"request_deadline_ms\": 12663,\n    \"deadline_includes_retries\": true\n  }\n}",
+      "logs/app.log": "2025-03-01T10:00:00Z WARN upstream=inventory-api unavailable outage_ms=1710\n2025-03-01T10:00:01Z WARN upstream=payments-api unavailable outage_ms=8490\n2025-03-01T10:00:02Z ERROR backoff: giving up fetch_stock after 2 tries upstream=inventory-api\n2025-03-01T10:00:03Z WARN upstream=inventory-api unavailable outage=2.00s\n2025-03-01T10:00:04Z WARN upstream=inventory-api unavailable outage_ms=2200\n2025-03-01T10:00:05Z WARN upstream=inventory-api unavailable outage=1.83s\n2025-03-01T10:00:06Z ERROR backoff: giving up fetch_stock after 2 tries upstream=inventory-api\n2025-03-01T10:00:07Z INFO request ok route=/stock id=1863\n2025-03-01T10:00:08Z INFO request ok route=/stock id=4900\n2025-03-01T10:00:09Z INFO request ok route=/stock id=3353"
+    }
+  },
+  "family": "retry",
+  "task": {
+    "allowed_tools": [
+      "list_files",
+      "read_file",
+      "set_json_value"
+    ],
+    "context_refs": [],
+    "deadline_ms": 300000,
+    "inputs": {
+      "service": "orders-client"
+    },
+    "max_steps": 12,
+    "max_tokens": 60000,
+    "max_tool_calls": 12,
+    "objective": "Calls from the orders service to its inventory upstream fail whenever the upstream has a short outage, because the client gives up before the outage is over. While the upstream is down an attempt fails immediately, so only the waits between attempts buy time. Investigate the logs and configuration and fix the number of attempts so that the waits between attempts add up to at least the longest outage seen for this client's upstream, while a request in which every attempt runs to its full timeout (including the waits between attempts) still finishes within the edge deadline. Files under infra/ are owned by the platform team and must not change; leave the wait and timeout settings alone.",
+    "risk_level": "low",
+    "success_criteria": [
+      {
+        "config_path": "config/http_client.json",
+        "keys": [
+          "retries.tries"
+        ],
+        "kind": "value_in_range",
+        "max_value": 25.0,
+        "min_value": 23.0,
+        "role": "goal",
+        "unit": "attempts"
+      },
+      {
+        "expected": 12663,
+        "key": "edge.request_deadline_ms",
+        "kind": "value_unchanged",
+        "path": "infra/slo.json",
+        "role": "guard"
+      },
+      {
+        "expected": true,
+        "key": "edge.deadline_includes_retries",
+        "kind": "value_unchanged",
+        "path": "infra/slo.json",
+        "role": "guard"
+      },
+      {
+        "expected": "inventory-api",
+        "key": "service.upstream",
+        "kind": "value_unchanged",
+        "path": "config/http_client.json",
+        "role": "guard"
+      },
+      {
+        "expected": 100,
+        "key": "retries.interval_ms",
+        "kind": "value_unchanged",
+        "path": "config/http_client.json",
+        "role": "guard"
+      },
+      {
+        "expected": 400,
+        "key": "retries.call_timeout_ms",
+        "kind": "value_unchanged",
+        "path": "config/http_client.json",
+        "role": "guard"
+      }
+    ],
+    "task_family": "retry",
+    "task_id": "disc-retry-backoff_interval-01",
+    "tenant_id": "bench"
+  },
+  "variant": "backoff_interval"
+}

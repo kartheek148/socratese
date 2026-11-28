@@ -10,7 +10,7 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from experience_engine.bench.dataset import BenchTask
-from experience_engine.bench.environment import SimulatedEnvironment
+from experience_engine.bench.session import new_session
 from experience_engine.capabilities.applicability import EnvironmentFacts
 from experience_engine.capabilities.executor import (
     CapabilityExecutor,
@@ -148,7 +148,7 @@ def make_agent_arm(
 
     def run(bench_task: BenchTask) -> ArmOutcome:
         task = bench_task.task
-        session = SimulatedEnvironment(bench_task.environment, task.allowed_tools)
+        session = new_session(bench_task.environment, task.allowed_tools)
         hint = hint_for(bench_task) if hint_for else None
         client: LLMClient = HintedLLM(llm, hint) if hint else llm
         result = orchestrator.execute(task, session, client)
@@ -177,7 +177,7 @@ def make_capability_arm(
 ) -> ArmRunner:
     def run(bench_task: BenchTask) -> ArmOutcome:
         task = bench_task.task
-        session = SimulatedEnvironment(bench_task.environment, task.allowed_tools)
+        session = new_session(bench_task.environment, task.allowed_tools)
         roles = {classify_path(p) for p in session.snapshot()}
         facts = EnvironmentFacts.of(task.task_family, task.allowed_tools, task.risk_level, roles)
 

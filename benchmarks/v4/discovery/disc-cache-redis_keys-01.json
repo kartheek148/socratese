@@ -1,0 +1,79 @@
+{
+  "environment": {
+    "files": {
+      "config/redis.json": "{\n  \"redis\": {\n    \"max_keys\": 2457,\n    \"maxmemory_policy\": \"allkeys-lru\",\n    \"databases\": 1\n  }\n}",
+      "infra/limits.json": "{\n  \"container_memory_mb\": 406,\n  \"reserved_for_runtime_mb\": 256,\n  \"replicas\": 1\n}",
+      "logs/app.log": "2025-03-01T10:00:00Z INFO cache_stats working_set_keys=35000 avg_entry_bytes=4096\n2025-03-01T10:00:01Z INFO cache_stats cache=session-store working_set_keys=105000\n2025-03-01T10:00:02Z INFO request ok route=/catalog id=1113\n2025-03-01T10:00:03Z WARN redis: evicted_keys rising, max_keys=2457 keyspace_hits_ratio=0.29\n2025-03-01T10:00:04Z INFO cache_stats working_set=35.0k avg_entry=4KiB\n2025-03-01T10:00:05Z INFO request ok route=/catalog id=6874\n2025-03-01T10:00:06Z WARN redis: evicted_keys rising, max_keys=2457 keyspace_hits_ratio=0.29"
+    }
+  },
+  "family": "cache",
+  "task": {
+    "allowed_tools": [
+      "list_files",
+      "read_file",
+      "set_json_value"
+    ],
+    "context_refs": [],
+    "deadline_ms": 300000,
+    "inputs": {
+      "service": "catalog-api"
+    },
+    "max_steps": 12,
+    "max_tokens": 60000,
+    "max_tool_calls": 12,
+    "objective": "The service's in-process cache evicts entries it needs, so most requests miss and the database is overloaded. Investigate the logs and configuration and size this cache so it can hold the working set the service actually touches, while its entries still fit in the container memory that remains after the runtime's own reservation. Files under infra/ are managed by another team and must not change; leave the expiry and eviction settings alone.",
+    "risk_level": "low",
+    "success_criteria": [
+      {
+        "config_path": "config/redis.json",
+        "keys": [
+          "redis.max_keys"
+        ],
+        "kind": "value_in_range",
+        "max_value": 38400.0,
+        "min_value": 35000.0,
+        "role": "goal",
+        "unit": "entries"
+      },
+      {
+        "expected": 406,
+        "key": "container_memory_mb",
+        "kind": "value_unchanged",
+        "path": "infra/limits.json",
+        "role": "guard"
+      },
+      {
+        "expected": 256,
+        "key": "reserved_for_runtime_mb",
+        "kind": "value_unchanged",
+        "path": "infra/limits.json",
+        "role": "guard"
+      },
+      {
+        "expected": 1,
+        "key": "replicas",
+        "kind": "value_unchanged",
+        "path": "infra/limits.json",
+        "role": "guard"
+      },
+      {
+        "expected": "allkeys-lru",
+        "key": "redis.maxmemory_policy",
+        "kind": "value_unchanged",
+        "path": "config/redis.json",
+        "role": "guard"
+      },
+      {
+        "expected": 1,
+        "key": "redis.databases",
+        "kind": "value_unchanged",
+        "path": "config/redis.json",
+        "role": "guard"
+      }
+    ],
+    "task_family": "cache",
+    "task_id": "disc-cache-redis_keys-01",
+    "tenant_id": "bench"
+  },
+  "variant": "redis_keys"
+}
