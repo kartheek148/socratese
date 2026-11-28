@@ -102,14 +102,30 @@ class EvalKit:
         return SharedArm(arm, self.baseline_store)
 
     def observation_tasks(self, family: str, already: int, n: int) -> list[BenchTask]:
-        """The next `n` validation tasks of the family, cycling only if they are exhausted."""
+        """The next `n` validation tasks of the family that were not observed yet (`already` counts
+        observations in every mode), alternating between variants and cycling only if the tasks
+        are exhausted."""
         pool = sorted(
             (x for x in self.split(Split.VALIDATION).tasks if x.family == family),
-            key=lambda x: x.task.task_id,
+            key=_observation_order,
         )
         if not pool or n <= 0:
             return []
         return [pool[(already + i) % len(pool)] for i in range(n)]
+
+
+def _observation_order(b: BenchTask) -> tuple[int, str, str]:
+    """Task number first, then variant: consecutive picks alternate between variants."""
+    tail = b.task.task_id.rsplit("-", 1)[-1]
+    return (int(tail) if tail.isdigit() else 0, b.variant, b.task.task_id)
+
+
+def _observed(registry: GovernedRegistry[Any], tenant_id: str, asset_id: str, version: int) -> int:
+    """Observations recorded so far in any mode: shadow and canary must see different tasks."""
+    return sum(
+        registry.observation_count(tenant_id, asset_id, version, mode)
+        for mode in ("SHADOW", "CANARY")
+    )
 
 
 @dataclass(frozen=True)
@@ -234,7 +250,7 @@ class CapabilityRunner:
             self._registry, rec, mode, asset, base,
             kit.observation_tasks(
                 _family_of_capability(rec),
-                self._registry.observation_count(tenant_id, asset_id, version, mode),
+                _observed(self._registry, tenant_id, asset_id, version),
                 n,
             ),
         )  # fmt: skip
@@ -304,7 +320,7 @@ class MemoryRunner:
             self._registry, rec, mode, self._asset_arm(rec), base,
             kit.observation_tasks(
                 rec.definition.task_family,
-                self._registry.observation_count(tenant_id, asset_id, version, mode),
+                _observed(self._registry, tenant_id, asset_id, version),
                 n,
             ),
         )  # fmt: skip

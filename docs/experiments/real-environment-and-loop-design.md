@@ -205,3 +205,12 @@ Entries are appended with the date; nothing above this section is edited after t
   separate commit after the run (observations drawn from tasks not yet observed in any mode,
   interleaving variants). The reported shadow/canary evidence is therefore weaker than intended and
   the canary outcome for `timeout` should be read with that in mind (n = 5, identical tasks to shadow).
+* **2026-11-28 (evaluation phase finished; observation-selection fix).** After the loop reached a
+  terminal state for all 20 assets, `EvalKit.observation_tasks` was changed (commit following this
+  entry): picks alternate between variants and `already` counts observations in *every* mode, so canary
+  continues where shadow stopped. Tests prove the old behaviour (identical task lists) fails and the new
+  one passes. **No reported evaluation or comparison result was produced by the new code.**
+* **2026-11-28 (before the comparison run).** The comparison adds the legacy ungated memory arms
+  UB/UC/UD on the never-learned `queue` family only (`--ungated-families queue`), as M5.8 did, to measure
+  negative transfer that gating prevents (H3). They are reported separately and never enter the primary
+  comparisons. Comparison settings: `--mode gated --reps 1 --workers 10`, arms A-F, P2 (`--scale 4`).

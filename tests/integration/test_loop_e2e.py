@@ -235,6 +235,25 @@ def test_the_loop_takes_experience_to_governed_assets_without_a_manual_step(loop
     ro = t.rollout_observations
     for mode in ("SHADOW", "CANARY"):
         assert counts(loop.engine, ro, loop.tenant, ro.c.mode == mode) == 10  # 5 per capability
+    with loop.engine.connect() as conn:  # canary continues where shadow stopped
+        for cap in active:
+            asset_id = cap.split(":")[1].split("@")[0]
+            seen = {
+                mode: sorted(
+                    r[0]
+                    for r in conn.execute(
+                        sa.select(ro.c.task_id).where(
+                            ro.c.tenant_id == loop.tenant,
+                            ro.c.capability_id == asset_id,
+                            ro.c.mode == mode,
+                        )
+                    )
+                )
+                for mode in ("SHADOW", "CANARY")
+            }
+            # the family has only four validation tasks here, so five observations wrap around;
+            # starting canary at the first task again would repeat shadow's draws exactly
+            assert len(seen["SHADOW"]) == 5 and seen["SHADOW"] != seen["CANARY"]
     # only the promoted capabilities can now be executed
     executable = {d.id for d in loop.env.caps.list_executable(loop.tenant)}
     assert executable == {a.split(":")[1].split("@")[0] for a in active}
