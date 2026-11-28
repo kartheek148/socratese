@@ -1,4 +1,5 @@
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 
 from experience_engine import RUNTIME_VERSION
 from experience_engine.bench.dataset import BenchTask
@@ -34,6 +35,7 @@ def run_benchmark(
     redactor: Redactor | None = None,
     capabilities: CapabilityRuntime | None = None,
     shadow: Controller | None = None,
+    workers: int = 1,
 ) -> list[BenchmarkRunRecord]:
     """Run each task in a fresh session (new environment, new LLM client, no carried state).
 
@@ -41,6 +43,10 @@ def run_benchmark(
     Optional lifecycle/artifacts additionally persist traces, outcomes and outbox events (M2);
     they never influence execution. With `capabilities` the controller may serve a task from a
     matched capability (M5); without it this is exactly the baseline path.
+
+    `workers > 1` runs independent tasks concurrently (each still in its own fresh session); the
+    returned and saved records keep the order of `tasks`. The default (1) is the original serial
+    path.
     """
     orchestrator = TaskOrchestrator(
         controller=controller,
@@ -53,8 +59,8 @@ def run_benchmark(
         capabilities=capabilities,
         shadow=shadow,
     )
-    records: list[BenchmarkRunRecord] = []
-    for bench_task in tasks:
+
+    def run_one(bench_task: BenchTask) -> BenchmarkRunRecord:
         task = bench_task.task
         session = new_session(bench_task.environment, task.allowed_tools)
         result = orchestrator.execute(
@@ -70,7 +76,7 @@ def run_benchmark(
                 "seed": str(seed),
             },
         )
-        record = BenchmarkRunRecord(
+        return BenchmarkRunRecord(
             tenant_id=task.tenant_id,
             run_id=result.run_id,
             correlation_id=result.run_id,
@@ -103,6 +109,16 @@ def run_benchmark(
             started_at=result.started_at,
             ended_at=result.ended_at,
         )
-        store.save_run(record)
-        records.append(record)
+
+    records: list[BenchmarkRunRecord] = []
+    if workers <= 1:
+        for bench_task in tasks:
+            record = run_one(bench_task)
+            store.save_run(record)
+            records.append(record)
+        return records
+    with ThreadPoolExecutor(workers) as pool:
+        for record in pool.map(run_one, tasks):  # yields in task order as results complete
+            store.save_run(record)
+            records.append(record)
     return records

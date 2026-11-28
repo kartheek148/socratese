@@ -188,6 +188,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
             artifacts=artifacts,
             redactor=redactor,
             capabilities=runtime,
+            workers=args.workers,
         )
     s = summarize(records)
     print(f"{s.verified}/{s.n} verified successes; statuses={s.statuses}; results in {out}")
@@ -261,6 +262,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     run.add_argument("--llm", choices=["fake", "openai", "vertex"], default="fake")
     run.add_argument("--seed", type=int, default=0)
+    run.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="run independent tasks concurrently (default: serial)",
+    )
     run.add_argument("--out", required=True)
     run.add_argument(
         "--persist",
