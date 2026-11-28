@@ -192,4 +192,16 @@ exact commands and counts reported.
   declarative file-edit tasks and unsuitable for executing untrusted code.
 
 ## 9. Deviation log
-(empty at the time of writing)
+Entries are appended with the date; nothing above this section is edited after the first run.
+
+* **2026-11-28 (during the evaluation phase, no change made to the running system).** The `timeout`
+  capability passed validation and shadow, then was rolled back by the loop on a canary of 3/5 (< 70%).
+  Inspecting its observation rows showed that **shadow and canary observations used the same five
+  validation tasks, all from one variant**: `EvalKit.observation_tasks` sorts the family's validation
+  tasks by id and starts each mode at index 0 (the number of observations already recorded *in that
+  mode*). This was not pre-registered and is a weakness of the observation design (the older
+  `ee-eval observe` also took the first tasks). The experiment was **left running unchanged** so that
+  the reported results correspond to the code at commit `33aa2f7`; the selection logic is changed in a
+  separate commit after the run (observations drawn from tasks not yet observed in any mode,
+  interleaving variants). The reported shadow/canary evidence is therefore weaker than intended and
+  the canary outcome for `timeout` should be read with that in mind (n = 5, identical tasks to shadow).
