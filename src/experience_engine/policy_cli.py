@@ -8,6 +8,13 @@
   ee-policy oc --out-json oc.json --report oc.md [--workers N] [--n-sim 1000]
   ee-policy power [--mu 0.6] [--icc 0.15]
 
+  ee-policy replay --reports reports.json [--baseline RESULTS.json:ARM ...]
+                   [--treatment RESULTS.json:ARM ...] [--out replay.md]
+
+`replay` is EXPLORATORY: it re-reads recorded evaluations under paired-v3 (what the recorded gate
+evidence can show) and, given two or more baseline draws, checks the excess statistic on recorded
+comparison rows (a second run of the baseline must show about zero).
+
 `oc` runs the pre-registered operating-characteristic study of the count, v2 and paired-v3 gates
 (simulation, no model calls); `power` prints sizing tables from `evaluation/power.py`.
 
@@ -32,7 +39,7 @@ from experience_engine.adapters.db.engine import InfraSettings, make_engine
 from experience_engine.adapters.db.experience_store import SqlExperienceStore
 from experience_engine.bench.dataset import EvaluatorAccess, SplitAccessError
 from experience_engine.domain.evaluation import EvaluationReport
-from experience_engine.domain.experiment import ExperimentResult
+from experience_engine.domain.experiment import ExperimentResult, RunRow
 from experience_engine.evaluation.noise import noise_table, render_noise
 from experience_engine.evaluation.paired import task_rates
 from experience_engine.evaluation.policy_confirmation_report import SetInputs, render_confirmation
@@ -45,6 +52,12 @@ from experience_engine.evaluation.policy_oc import (
     specification_grid,
 )
 from experience_engine.evaluation.policy_oc_report import render_oc
+from experience_engine.evaluation.policy_replay import (
+    excess_check,
+    render_excess_check,
+    render_replay,
+    replay_reports,
+)
 from experience_engine.experiment_cli import load_discovery_experience
 
 
@@ -146,6 +159,39 @@ def _oc(args: argparse.Namespace) -> int:
     return 0
 
 
+def _load_arm(spec: str) -> list[RunRow]:
+    path, _, arm = spec.rpartition(":")
+    rows = [
+        r for r in ExperimentResult.model_validate_json(Path(path).read_text()).rows if r.arm == arm
+    ]
+    if not rows:
+        raise SystemExit(f"no rows for arm {arm!r} in {path}")
+    return rows
+
+
+def _replay(args: argparse.Namespace) -> int:
+    parts = ["# Exploratory replay under paired-v3", ""]
+    if args.reports:
+        data = json.loads(Path(args.reports).read_text())
+        reports = [EvaluationReport.model_validate(x) for x in data["reports"]]
+        parts += [
+            "## Recorded gate evidence",
+            "",
+            render_replay(replay_reports(reports)),
+        ]
+    if args.baseline:
+        draws = [_load_arm(s) for s in args.baseline]
+        parts += ["## Excess statistic on recorded comparison rows", ""]
+        for spec in args.treatment or []:
+            parts += [render_excess_check(f"treatment {spec} over baselines {args.baseline}",
+                                          excess_check(draws, _load_arm(spec))), ""]  # fmt: skip
+    text = "\n".join(parts)
+    if args.out:
+        Path(args.out).write_text(text)
+    print(text)
+    return 0
+
+
 def _power(args: argparse.Namespace) -> int:
     from experience_engine.evaluation.power_report import render_power
 
@@ -168,6 +214,12 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--resamples", type=int, default=1000)
     o.add_argument("--no-sensitivity", action="store_true")
     o.set_defaults(func=_oc)
+    r = sub.add_parser("replay")
+    r.add_argument("--reports", default=None)
+    r.add_argument("--baseline", action="append", metavar="RESULTS.json:ARM")
+    r.add_argument("--treatment", action="append", metavar="RESULTS.json:ARM")
+    r.add_argument("--out", default=None)
+    r.set_defaults(func=_replay)
     w = sub.add_parser("power")
     w.add_argument("--mu", type=float, default=0.6)
     w.add_argument("--icc", type=float, default=0.15)
