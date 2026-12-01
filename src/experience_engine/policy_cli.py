@@ -3,6 +3,12 @@
   ee-policy collect --tenant T --out reports.json     (EE_DATABASE_URL, EE_ARTIFACT_ROOT)
   ee-policy confirm --set A reports_a.json results_a.json --set B ... --out report.md
 
+  ee-policy noise --draw RESULTS.json:ARM --draw RESULTS.json:ARM [--out noise.md]
+
+`noise` measures run-to-run noise from two draws of one procedure on the same tasks (for example
+arm A of two runs, or arm A and the empty-registry control F of one run): the null regression
+rate and intraclass correlation that regression gates and sample sizes must be calibrated against.
+
 `collect` reads the stored evaluation reports (with their per-task rows) from the artifact store;
 `confirm` re-reads nothing from the database and decides nothing: it analyses recorded data.
 """
@@ -21,6 +27,8 @@ from experience_engine.adapters.db.experience_store import SqlExperienceStore
 from experience_engine.bench.dataset import EvaluatorAccess, SplitAccessError
 from experience_engine.domain.evaluation import EvaluationReport
 from experience_engine.domain.experiment import ExperimentResult
+from experience_engine.evaluation.noise import noise_table, render_noise
+from experience_engine.evaluation.paired import task_rates
 from experience_engine.evaluation.policy_confirmation_report import SetInputs, render_confirmation
 from experience_engine.experiment_cli import load_discovery_experience
 
@@ -79,6 +87,27 @@ def _confirm(args: argparse.Namespace) -> int:
     return 0
 
 
+def _noise(args: argparse.Namespace) -> int:
+    if len(args.draw) != 2:
+        print("give exactly two --draw RESULTS.json:ARM", file=sys.stderr)
+        return 2
+    draws, group_of = [], {}
+    for spec in args.draw:
+        path, _, arm = spec.rpartition(":")
+        result = ExperimentResult.model_validate_json(Path(path).read_text())
+        rows = [r for r in result.rows if r.arm == arm]
+        if not rows:
+            print(f"no rows for arm {arm!r} in {path}", file=sys.stderr)
+            return 2
+        group_of.update({r.task_id: r.family for r in rows})
+        draws.append(task_rates(rows, arm))
+    text = render_noise(noise_table(draws[0], draws[1], group_of))
+    if args.out:
+        Path(args.out).write_text(text)
+    print(text)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ee-policy")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -86,6 +115,10 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--tenant", required=True)
     c.add_argument("--out", required=True)
     c.set_defaults(func=_collect)
+    n = sub.add_parser("noise")
+    n.add_argument("--draw", action="append", required=True, metavar="RESULTS.json:ARM")
+    n.add_argument("--out", default=None)
+    n.set_defaults(func=_noise)
     k = sub.add_parser("confirm")
     k.add_argument(
         "--set", nargs=3, action="append", metavar=("NAME", "REPORTS", "RESULTS"), required=True
