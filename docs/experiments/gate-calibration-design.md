@@ -221,3 +221,30 @@ Entries are appended; nothing above is edited.
    Corrected to: S5 = `P(PASS) = 0` **and** `P(FAIL) <= 0.05` for `delta >= -0.05` at `T = 24`, `R = 1`
    (the same bound as S4). The intent (an underpowered evidence set can never promote, and rarely
    condemns a harmless asset) is unchanged.
+
+2. **OC outcome and the contingency (after the pre-registered run, commit `58a6639`).** 48 of the 50
+   requirement lines were met (S1 8, S1b 4, S2 3, S3 1, S4 4, S5 20, S6 6, S7 4); two were not:
+   S1b at `mu = 0.98` (P(PASS) 10.9% > 7%) and S5 at `mu = 0.60, T = 24, R = 1, delta = -0.05`
+   (P(FAIL) 6.2% > 5%). The pre-registered 10,000-resample check (400 simulations per cell, run on five
+   cells instead of the three named in section 5: the two misses plus three requirement cells) gave
+   8.3% for S1b at `mu = 0.98` (still above 7%) and 3.8% for the S5 cell (met), so the S5 miss was an
+   artefact of the 1,000-resample study and the S1b miss is a property of the percentile bootstrap of G2'
+   (inherited unchanged from v2) at the exact margin on a ceiling baseline. **Design revision 2 was not
+   applied**: it would change the gate shared with v2, needs a full re-run of the grid, and the shortfall is
+   confined to an asset sitting exactly at the tolerance (P(PASS) at -10 points is 0.1%). The miss is
+   reported as a known limitation with a candidate remedy (a studentised or bias-corrected bootstrap, or
+   an exact test for the paired mean) for a later milestone. Nothing else in sections 1-8 was changed.
+3. **The confirmatory real-model run (section 7) was not executed.** When the OC study finished Docker
+   Desktop's engine was not running on the host (`docker` was not reachable from the WSL distribution and
+   the Windows engine pipe was absent), so the report was written with the run deferred. The engine was
+   started later in the same session, to run the database-backed tests, and the run was **still deferred**:
+   it costs several hours of wall time and a large number of paid model tokens, was not requested
+   explicitly, and the repository workflow reviews each milestone before the next expensive step. Section 7
+   states that none of R1-R4 is required for the milestone to be complete. The protocol is unchanged and
+   ready to run (code at the commit that follows `590272b`). Consequently **no real-model confirmation of
+   `paired-v3` exists**: its evidence is the simulation (primary) and the exploratory replay (section 6,
+   committed data only).
+4. **Evidence for section 6.** The M6.5 gate reports were read from the content-addressed artifact store
+   (the database was unavailable together with Docker) and committed as
+   `docs/evaluations/data/m65-gate-reports.json` (20 reports, newest evaluation per asset version, the
+   same selection `ee-policy collect` makes).

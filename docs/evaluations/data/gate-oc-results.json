@@ -1,0 +1,2793 @@
+{
+ "cells": [
+  {
+   "cell": {
+    "delta": -0.2,
+    "mu": 0.3,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 2,
+     "open": 610,
+     "pass": 388
+    },
+    "v3:noninferiority": {
+     "fail": 896,
+     "open": 104
+    }
+   },
+   "mean_diff": -0.17168750000000005,
+   "mean_excess": 0.058456250000000015,
+   "mean_realised_effect": -0.17198831262336997,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 1000
+    },
+    "v3": {
+     "FAIL": 896,
+     "INCONCLUSIVE": 104
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.15,
+    "mu": 0.3,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 421,
+     "pass": 579
+    },
+    "v3:noninferiority": {
+     "fail": 624,
+     "open": 376
+    }
+   },
+   "mean_diff": -0.13517499999999996,
+   "mean_excess": 0.04335000000000007,
+   "mean_realised_effect": -0.13609495197595586,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 1000
+    },
+    "v3": {
+     "FAIL": 624,
+     "INCONCLUSIVE": 376
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.1,
+    "mu": 0.3,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 287,
+     "pass": 713
+    },
+    "v3:noninferiority": {
+     "fail": 229,
+     "open": 765,
+     "pass": 6
+    }
+   },
+   "mean_diff": -0.09201874999999991,
+   "mean_excess": 0.02731249999999994,
+   "mean_realised_effect": -0.09495266529578314,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 1000
+    },
+    "v3": {
+     "FAIL": 229,
+     "INCONCLUSIVE": 765,
+     "PASS": 6
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.3,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 215,
+     "pass": 785
+    },
+    "v3:noninferiority": {
+     "fail": 57,
+     "open": 883,
+     "pass": 60
+    }
+   },
+   "mean_diff": -0.051850000000000056,
+   "mean_excess": 0.016687499999999994,
+   "mean_realised_effect": -0.04921142881637348,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 1000
+    },
+    "v3": {
+     "FAIL": 57,
+     "INCONCLUSIVE": 884,
+     "PASS": 59
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.3,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 207,
+     "pass": 1793
+    },
+    "v3:noninferiority": {
+     "fail": 6,
+     "open": 1395,
+     "pass": 599
+    }
+   },
+   "mean_diff": -0.0006499999999999999,
+   "mean_excess": 0.00045625000000000044,
+   "mean_realised_effect": 0.0,
+   "n_sim": 2000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 2000
+    },
+    "v2": {
+     "FAIL": 2000
+    },
+    "v3": {
+     "FAIL": 6,
+     "INCONCLUSIVE": 1403,
+     "PASS": 591
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.05,
+    "mu": 0.3,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 51,
+     "pass": 949
+    },
+    "v3:noninferiority": {
+     "open": 293,
+     "pass": 707
+    }
+   },
+   "mean_diff": 0.051725,
+   "mean_excess": -0.015187499999999991,
+   "mean_realised_effect": 0.049999970744025686,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 999,
+     "INCONCLUSIVE": 1
+    },
+    "v3": {
+     "INCONCLUSIVE": 302,
+     "PASS": 698
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.3,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 23,
+     "pass": 977
+    },
+    "v3:noninferiority": {
+     "open": 85,
+     "pass": 915
+    }
+   },
+   "mean_diff": 0.09695000000000008,
+   "mean_excess": -0.027818749999999958,
+   "mean_realised_effect": 0.0999942005111472,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 997,
+     "INCONCLUSIVE": 3
+    },
+    "v3": {
+     "INCONCLUSIVE": 95,
+     "PASS": 905
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.2,
+    "mu": 0.3,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1,
+     "pass": 999
+    },
+    "v3:noninferiority": {
+     "open": 1,
+     "pass": 999
+    }
+   },
+   "mean_diff": 0.20026874999999972,
+   "mean_excess": -0.059437500000000046,
+   "mean_realised_effect": 0.19980709045978126,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 884,
+     "INCONCLUSIVE": 116
+    },
+    "v3": {
+     "INCONCLUSIVE": 1,
+     "PASS": 999
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.2,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 105,
+     "open": 874,
+     "pass": 21
+    },
+    "v3:noninferiority": {
+     "fail": 895,
+     "open": 105
+    }
+   },
+   "mean_diff": -0.2002562500000001,
+   "mean_excess": 0.12056874999999993,
+   "mean_realised_effect": -0.19905464044546653,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 1000
+    },
+    "v3": {
+     "FAIL": 895,
+     "INCONCLUSIVE": 105
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.15,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 32,
+     "open": 883,
+     "pass": 85
+    },
+    "v3:noninferiority": {
+     "fail": 618,
+     "open": 382
+    }
+   },
+   "mean_diff": -0.15151250000000013,
+   "mean_excess": 0.09001875000000005,
+   "mean_realised_effect": -0.1497340217166285,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 1000
+    },
+    "v3": {
+     "FAIL": 619,
+     "INCONCLUSIVE": 381
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.1,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 6,
+     "open": 776,
+     "pass": 218
+    },
+    "v3:noninferiority": {
+     "fail": 241,
+     "open": 754,
+     "pass": 5
+    }
+   },
+   "mean_diff": -0.10023750000000015,
+   "mean_excess": 0.06208749999999993,
+   "mean_realised_effect": -0.09995118262235711,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 999,
+     "INCONCLUSIVE": 1
+    },
+    "v3": {
+     "FAIL": 241,
+     "INCONCLUSIVE": 755,
+     "PASS": 4
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 2,
+     "open": 517,
+     "pass": 481
+    },
+    "v3:noninferiority": {
+     "fail": 44,
+     "open": 898,
+     "pass": 58
+    }
+   },
+   "mean_diff": -0.04850624999999997,
+   "mean_excess": 0.029456249999999993,
+   "mean_realised_effect": -0.04999742773296874,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 984,
+     "INCONCLUSIVE": 16
+    },
+    "v3": {
+     "FAIL": 45,
+     "INCONCLUSIVE": 900,
+     "PASS": 55
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 1,
+     "open": 546,
+     "pass": 1453
+    },
+    "v3:noninferiority": {
+     "fail": 6,
+     "open": 1440,
+     "pass": 554
+    }
+   },
+   "mean_diff": 0.00034062499999999994,
+   "mean_excess": -0.0006531249999999997,
+   "mean_realised_effect": 0.0,
+   "n_sim": 2000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 2000
+    },
+    "v2": {
+     "FAIL": 1819,
+     "INCONCLUSIVE": 181
+    },
+    "v3": {
+     "FAIL": 7,
+     "INCONCLUSIVE": 1459,
+     "PASS": 534
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.05,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 116,
+     "pass": 884
+    },
+    "v3:noninferiority": {
+     "open": 319,
+     "pass": 681
+    }
+   },
+   "mean_diff": 0.04976249999999998,
+   "mean_excess": -0.028175000000000033,
+   "mean_realised_effect": 0.04984997463365476,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 657,
+     "INCONCLUSIVE": 343
+    },
+    "v3": {
+     "INCONCLUSIVE": 336,
+     "PASS": 664
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 20,
+     "pass": 980
+    },
+    "v3:noninferiority": {
+     "open": 60,
+     "pass": 940
+    }
+   },
+   "mean_diff": 0.10037500000000016,
+   "mean_excess": -0.060718749999999974,
+   "mean_realised_effect": 0.09872144814903167,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 281,
+     "INCONCLUSIVE": 719
+    },
+    "v3": {
+     "INCONCLUSIVE": 71,
+     "PASS": 929
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.2,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "pass": 1000
+    },
+    "v3:noninferiority": {
+     "pass": 1000
+    }
+   },
+   "mean_diff": 0.19028749999999964,
+   "mean_excess": -0.10865625000000009,
+   "mean_realised_effect": 0.1890620495762135,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 8,
+     "INCONCLUSIVE": 911,
+     "PASS": 81
+    },
+    "v3": {
+     "PASS": 1000
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.2,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 565,
+     "open": 435
+    },
+    "v3:noninferiority": {
+     "fail": 968,
+     "open": 32
+    }
+   },
+   "mean_diff": -0.2001312499999999,
+   "mean_excess": 0.18008124999999983,
+   "mean_realised_effect": -0.19999664413327906,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 971,
+     "INCONCLUSIVE": 29
+    },
+    "v3": {
+     "FAIL": 968,
+     "INCONCLUSIVE": 32
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.15,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 206,
+     "open": 789,
+     "pass": 5
+    },
+    "v3:noninferiority": {
+     "fail": 822,
+     "open": 177,
+     "pass": 1
+    }
+   },
+   "mean_diff": -0.15249374999999987,
+   "mean_excess": 0.13681249999999984,
+   "mean_realised_effect": -0.14999995203913027,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 822,
+     "INCONCLUSIVE": 178
+    },
+    "v3": {
+     "FAIL": 825,
+     "INCONCLUSIVE": 174,
+     "PASS": 1
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.1,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 44,
+     "open": 852,
+     "pass": 104
+    },
+    "v3:noninferiority": {
+     "fail": 341,
+     "open": 657,
+     "pass": 2
+    }
+   },
+   "mean_diff": -0.09976249999999995,
+   "mean_excess": 0.09041249999999998,
+   "mean_realised_effect": -0.09999975823823574,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 341,
+     "INCONCLUSIVE": 659
+    },
+    "v3": {
+     "FAIL": 341,
+     "INCONCLUSIVE": 657,
+     "PASS": 2
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 1,
+     "open": 518,
+     "pass": 481
+    },
+    "v3:noninferiority": {
+     "fail": 32,
+     "open": 902,
+     "pass": 66
+    }
+   },
+   "mean_diff": -0.04976874999999996,
+   "mean_excess": 0.04640625000000004,
+   "mean_realised_effect": -0.04999999999999929,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 32,
+     "INCONCLUSIVE": 915,
+     "PASS": 53
+    },
+    "v3": {
+     "FAIL": 32,
+     "INCONCLUSIVE": 902,
+     "PASS": 66
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 134,
+     "pass": 1866
+    },
+    "v3:noninferiority": {
+     "fail": 1,
+     "open": 931,
+     "pass": 1068
+    }
+   },
+   "mean_diff": -0.0005500000000000004,
+   "mean_excess": 0.0003750000000000013,
+   "mean_realised_effect": 0.0,
+   "n_sim": 2000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 2000
+    },
+    "v2": {
+     "FAIL": 1,
+     "INCONCLUSIVE": 995,
+     "PASS": 1004
+    },
+    "v3": {
+     "FAIL": 1,
+     "INCONCLUSIVE": 931,
+     "PASS": 1068
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.05,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 3,
+     "pass": 997
+    },
+    "v3:noninferiority": {
+     "open": 69,
+     "pass": 931
+    }
+   },
+   "mean_diff": 0.03414375000000001,
+   "mean_excess": -0.028762500000000017,
+   "mean_realised_effect": 0.03459871691035338,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 990,
+     "PASS": 10
+    },
+    "v2": {
+     "INCONCLUSIVE": 72,
+     "PASS": 928
+    },
+    "v3": {
+     "INCONCLUSIVE": 69,
+     "PASS": 931
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "pass": 1000
+    },
+    "v3:noninferiority": {
+     "open": 5,
+     "pass": 995
+    }
+   },
+   "mean_diff": 0.05631249999999994,
+   "mean_excess": -0.047756249999999986,
+   "mean_realised_effect": 0.05585095430942965,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 940,
+     "PASS": 60
+    },
+    "v2": {
+     "INCONCLUSIVE": 5,
+     "PASS": 995
+    },
+    "v3": {
+     "INCONCLUSIVE": 5,
+     "PASS": 995
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.2,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "pass": 1000
+    },
+    "v3:noninferiority": {
+     "pass": 1000
+    }
+   },
+   "mean_diff": 0.08122499999999996,
+   "mean_excess": -0.06510624999999994,
+   "mean_realised_effect": 0.08089793497410924,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 505,
+     "PASS": 495
+    },
+    "v2": {
+     "PASS": 1000
+    },
+    "v3": {
+     "PASS": 1000
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.2,
+    "mu": 0.98,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 865,
+     "open": 135
+    },
+    "v3:noninferiority": {
+     "fail": 999,
+     "open": 1
+    }
+   },
+   "mean_diff": -0.19911249999999994,
+   "mean_excess": 0.19549374999999994,
+   "mean_realised_effect": -0.19999999999999715,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 999,
+     "INCONCLUSIVE": 1
+    },
+    "v3": {
+     "FAIL": 999,
+     "INCONCLUSIVE": 1
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.15,
+    "mu": 0.98,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 422,
+     "open": 576,
+     "pass": 2
+    },
+    "v3:noninferiority": {
+     "fail": 943,
+     "open": 57
+    }
+   },
+   "mean_diff": -0.14964375,
+   "mean_excess": 0.14625000000000005,
+   "mean_realised_effect": -0.15000000000000285,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 943,
+     "INCONCLUSIVE": 57
+    },
+    "v3": {
+     "FAIL": 943,
+     "INCONCLUSIVE": 57
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.1,
+    "mu": 0.98,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 32,
+     "open": 879,
+     "pass": 89
+    },
+    "v3:noninferiority": {
+     "fail": 542,
+     "open": 457,
+     "pass": 1
+    }
+   },
+   "mean_diff": -0.10030625,
+   "mean_excess": 0.09787500000000005,
+   "mean_realised_effect": -0.09999999999999858,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 542,
+     "INCONCLUSIVE": 457,
+     "PASS": 1
+    },
+    "v3": {
+     "FAIL": 542,
+     "INCONCLUSIVE": 457,
+     "PASS": 1
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.98,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 241,
+     "pass": 759
+    },
+    "v3:noninferiority": {
+     "fail": 31,
+     "open": 860,
+     "pass": 109
+    }
+   },
+   "mean_diff": -0.04898749999999998,
+   "mean_excess": 0.04769999999999993,
+   "mean_realised_effect": -0.04999999999999929,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1000
+    },
+    "v2": {
+     "FAIL": 31,
+     "INCONCLUSIVE": 860,
+     "PASS": 109
+    },
+    "v3": {
+     "FAIL": 31,
+     "INCONCLUSIVE": 860,
+     "PASS": 109
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.98,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "pass": 2000
+    },
+    "v3:noninferiority": {
+     "open": 106,
+     "pass": 1894
+    }
+   },
+   "mean_diff": 0.0002687500000000001,
+   "mean_excess": -3.750000000000012e-05,
+   "mean_realised_effect": 0.0,
+   "n_sim": 2000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 1428,
+     "PASS": 572
+    },
+    "v2": {
+     "INCONCLUSIVE": 106,
+     "PASS": 1894
+    },
+    "v3": {
+     "INCONCLUSIVE": 106,
+     "PASS": 1894
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.05,
+    "mu": 0.98,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "pass": 1000
+    },
+    "v3:noninferiority": {
+     "open": 1,
+     "pass": 999
+    }
+   },
+   "mean_diff": 0.009681249999999985,
+   "mean_excess": -0.008412500000000012,
+   "mean_realised_effect": 0.009816988001757605,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 363,
+     "PASS": 637
+    },
+    "v2": {
+     "INCONCLUSIVE": 1,
+     "PASS": 999
+    },
+    "v3": {
+     "INCONCLUSIVE": 1,
+     "PASS": 999
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.98,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "pass": 1000
+    },
+    "v3:noninferiority": {
+     "pass": 1000
+    }
+   },
+   "mean_diff": 0.014012499999999982,
+   "mean_excess": -0.012918749999999984,
+   "mean_realised_effect": 0.01412432929367488,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 176,
+     "PASS": 824
+    },
+    "v2": {
+     "PASS": 1000
+    },
+    "v3": {
+     "PASS": 1000
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.2,
+    "mu": 0.98,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "pass": 1000
+    },
+    "v3:noninferiority": {
+     "pass": 1000
+    }
+   },
+   "mean_diff": 0.018225,
+   "mean_excess": -0.015849999999999947,
+   "mean_realised_effect": 0.017872438806668375,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 26,
+     "PASS": 974
+    },
+    "v2": {
+     "PASS": 1000
+    },
+    "v3": {
+     "PASS": 1000
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.3,
+    "reps": 1,
+    "rho": 0.15,
+    "tasks": 24,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1000
+    },
+    "v3:noninferiority": {
+     "fail": 50,
+     "open": 950
+    }
+   },
+   "mean_diff": -0.048083333333333346,
+   "mean_excess": 0.0,
+   "mean_realised_effect": -0.049189481436289643,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 969,
+     "PASS": 31
+    },
+    "v2": {
+     "FAIL": 686,
+     "INCONCLUSIVE": 314
+    },
+    "v3": {
+     "FAIL": 50,
+     "INCONCLUSIVE": 950
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.3,
+    "reps": 1,
+    "rho": 0.15,
+    "tasks": 24,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1000
+    },
+    "v3:noninferiority": {
+     "fail": 13,
+     "open": 987
+    }
+   },
+   "mean_diff": 0.003125000000000001,
+   "mean_excess": 0.0,
+   "mean_realised_effect": 0.0,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 944,
+     "PASS": 56
+    },
+    "v2": {
+     "FAIL": 590,
+     "INCONCLUSIVE": 410
+    },
+    "v3": {
+     "FAIL": 13,
+     "INCONCLUSIVE": 987
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.3,
+    "reps": 1,
+    "rho": 0.15,
+    "tasks": 24,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1000
+    },
+    "v3:noninferiority": {
+     "fail": 6,
+     "open": 994
+    }
+   },
+   "mean_diff": 0.10345833333333344,
+   "mean_excess": 0.0,
+   "mean_realised_effect": 0.09999322801330399,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 906,
+     "PASS": 94
+    },
+    "v2": {
+     "FAIL": 403,
+     "INCONCLUSIVE": 597
+    },
+    "v3": {
+     "FAIL": 6,
+     "INCONCLUSIVE": 994
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.6,
+    "reps": 1,
+    "rho": 0.15,
+    "tasks": 24,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1000
+    },
+    "v3:noninferiority": {
+     "fail": 62,
+     "open": 938
+    }
+   },
+   "mean_diff": -0.05295833333333327,
+   "mean_excess": 0.0,
+   "mean_realised_effect": -0.04999569261307777,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 986,
+     "PASS": 14
+    },
+    "v2": {
+     "FAIL": 396,
+     "INCONCLUSIVE": 604
+    },
+    "v3": {
+     "FAIL": 62,
+     "INCONCLUSIVE": 938
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.6,
+    "reps": 1,
+    "rho": 0.15,
+    "tasks": 24,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1000
+    },
+    "v3:noninferiority": {
+     "fail": 24,
+     "open": 976
+    }
+   },
+   "mean_diff": 0.0017083333333333358,
+   "mean_excess": 0.0,
+   "mean_realised_effect": 0.0,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 973,
+     "PASS": 27
+    },
+    "v2": {
+     "FAIL": 262,
+     "INCONCLUSIVE": 737,
+     "PASS": 1
+    },
+    "v3": {
+     "FAIL": 24,
+     "INCONCLUSIVE": 976
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.6,
+    "reps": 1,
+    "rho": 0.15,
+    "tasks": 24,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1000
+    },
+    "v3:noninferiority": {
+     "fail": 2,
+     "open": 998
+    }
+   },
+   "mean_diff": 0.10166666666666661,
+   "mean_excess": 0.0,
+   "mean_realised_effect": 0.09874155101507943,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 880,
+     "PASS": 120
+    },
+    "v2": {
+     "FAIL": 61,
+     "INCONCLUSIVE": 923,
+     "PASS": 16
+    },
+    "v3": {
+     "FAIL": 2,
+     "INCONCLUSIVE": 998
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.9,
+    "reps": 1,
+    "rho": 0.15,
+    "tasks": 24,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1000
+    },
+    "v3:noninferiority": {
+     "fail": 37,
+     "open": 963
+    }
+   },
+   "mean_diff": -0.05445833333333336,
+   "mean_excess": 0.0,
+   "mean_realised_effect": -0.049999999999999295,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 823,
+     "PASS": 177
+    },
+    "v2": {
+     "FAIL": 39,
+     "INCONCLUSIVE": 914,
+     "PASS": 47
+    },
+    "v3": {
+     "FAIL": 37,
+     "INCONCLUSIVE": 963
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.9,
+    "reps": 1,
+    "rho": 0.15,
+    "tasks": 24,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1000
+    },
+    "v3:noninferiority": {
+     "fail": 10,
+     "open": 990
+    }
+   },
+   "mean_diff": -0.004458333333333334,
+   "mean_excess": 0.0,
+   "mean_realised_effect": 0.0,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 578,
+     "PASS": 422
+    },
+    "v2": {
+     "FAIL": 10,
+     "INCONCLUSIVE": 852,
+     "PASS": 138
+    },
+    "v3": {
+     "FAIL": 10,
+     "INCONCLUSIVE": 990
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.9,
+    "reps": 1,
+    "rho": 0.15,
+    "tasks": 24,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1000
+    },
+    "v3:noninferiority": {
+     "fail": 1,
+     "open": 999
+    }
+   },
+   "mean_diff": 0.05679166666666669,
+   "mean_excess": 0.0,
+   "mean_realised_effect": 0.05634471815565089,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 166,
+     "PASS": 834
+    },
+    "v2": {
+     "FAIL": 1,
+     "INCONCLUSIVE": 496,
+     "PASS": 503
+    },
+    "v3": {
+     "FAIL": 1,
+     "INCONCLUSIVE": 999
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.98,
+    "reps": 1,
+    "rho": 0.15,
+    "tasks": 24,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1000
+    },
+    "v3:noninferiority": {
+     "fail": 16,
+     "open": 984
+    }
+   },
+   "mean_diff": -0.05162499999999999,
+   "mean_excess": 0.0,
+   "mean_realised_effect": -0.049999999999999295,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 474,
+     "PASS": 526
+    },
+    "v2": {
+     "FAIL": 16,
+     "INCONCLUSIVE": 794,
+     "PASS": 190
+    },
+    "v3": {
+     "FAIL": 16,
+     "INCONCLUSIVE": 984
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.98,
+    "reps": 1,
+    "rho": 0.15,
+    "tasks": 24,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1000
+    },
+    "v3:noninferiority": {
+     "open": 1000
+    }
+   },
+   "mean_diff": -0.0012916666666666651,
+   "mean_excess": 0.0,
+   "mean_realised_effect": 0.0,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 67,
+     "PASS": 933
+    },
+    "v2": {
+     "INCONCLUSIVE": 357,
+     "PASS": 643
+    },
+    "v3": {
+     "INCONCLUSIVE": 1000
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.98,
+    "reps": 1,
+    "rho": 0.15,
+    "tasks": 24,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1000
+    },
+    "v3:noninferiority": {
+     "open": 1000
+    }
+   },
+   "mean_diff": 0.014958333333333301,
+   "mean_excess": 0.0,
+   "mean_realised_effect": 0.01412587824230426,
+   "n_sim": 1000,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 6,
+     "PASS": 994
+    },
+    "v2": {
+     "INCONCLUSIVE": 104,
+     "PASS": 896
+    },
+    "v3": {
+     "INCONCLUSIVE": 1000
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.15,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.4,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 15,
+     "open": 418,
+     "pass": 67
+    },
+    "v3:noninferiority": {
+     "fail": 296,
+     "open": 204
+    }
+   },
+   "mean_diff": -0.13536250000000014,
+   "mean_excess": 0.08673749999999997,
+   "mean_realised_effect": -0.1412208342571922,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 493,
+     "INCONCLUSIVE": 7
+    },
+    "v3": {
+     "FAIL": 296,
+     "INCONCLUSIVE": 204
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.15,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.15
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 10,
+     "open": 453,
+     "pass": 37
+    },
+    "v3:noninferiority": {
+     "fail": 291,
+     "open": 209
+    }
+   },
+   "mean_diff": -0.14743749999999994,
+   "mean_excess": 0.08957499999999995,
+   "mean_realised_effect": -0.14668528387222055,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 500
+    },
+    "v3": {
+     "FAIL": 292,
+     "INCONCLUSIVE": 208
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.4,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 196,
+     "pass": 304
+    },
+    "v3:noninferiority": {
+     "fail": 18,
+     "open": 447,
+     "pass": 35
+    }
+   },
+   "mean_diff": -0.04820000000000001,
+   "mean_excess": 0.02766249999999999,
+   "mean_realised_effect": -0.048876933531742106,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 367,
+     "INCONCLUSIVE": 133
+    },
+    "v3": {
+     "FAIL": 18,
+     "INCONCLUSIVE": 447,
+     "PASS": 35
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.15
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 2,
+     "open": 283,
+     "pass": 215
+    },
+    "v3:noninferiority": {
+     "fail": 27,
+     "open": 448,
+     "pass": 25
+    }
+   },
+   "mean_diff": -0.05291250000000001,
+   "mean_excess": 0.034975000000000006,
+   "mean_realised_effect": -0.05067036414851469,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 496,
+     "INCONCLUSIVE": 4
+    },
+    "v3": {
+     "FAIL": 27,
+     "INCONCLUSIVE": 448,
+     "PASS": 25
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.4,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 72,
+     "pass": 428
+    },
+    "v3:noninferiority": {
+     "fail": 2,
+     "open": 317,
+     "pass": 181
+    }
+   },
+   "mean_diff": 0.00013749999999999947,
+   "mean_excess": 0.0014249999999999996,
+   "mean_realised_effect": 0.0,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 194,
+     "INCONCLUSIVE": 306
+    },
+    "v3": {
+     "FAIL": 2,
+     "INCONCLUSIVE": 320,
+     "PASS": 178
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.15
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 158,
+     "pass": 342
+    },
+    "v3:noninferiority": {
+     "fail": 1,
+     "open": 380,
+     "pass": 119
+    }
+   },
+   "mean_diff": -0.004987500000000005,
+   "mean_excess": 0.002850000000000001,
+   "mean_realised_effect": -0.0021605018112581436,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 451,
+     "INCONCLUSIVE": 49
+    },
+    "v3": {
+     "FAIL": 1,
+     "INCONCLUSIVE": 383,
+     "PASS": 116
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.4,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 1,
+     "pass": 499
+    },
+    "v3:noninferiority": {
+     "open": 17,
+     "pass": 483
+    }
+   },
+   "mean_diff": 0.08712499999999997,
+   "mean_excess": -0.04556249999999994,
+   "mean_realised_effect": 0.08543510057577235,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 18,
+     "INCONCLUSIVE": 466,
+     "PASS": 16
+    },
+    "v3": {
+     "INCONCLUSIVE": 18,
+     "PASS": 482
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.15
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 19,
+     "pass": 481
+    },
+    "v3:noninferiority": {
+     "open": 56,
+     "pass": 444
+    }
+   },
+   "mean_diff": 0.08976249999999998,
+   "mean_excess": -0.051199999999999996,
+   "mean_realised_effect": 0.08865407877929346,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 174,
+     "INCONCLUSIVE": 326
+    },
+    "v3": {
+     "INCONCLUSIVE": 65,
+     "PASS": 435
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 40,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 2,
+     "open": 498
+    },
+    "v3:noninferiority": {
+     "fail": 17,
+     "open": 483
+    }
+   },
+   "mean_diff": -0.047149999999999984,
+   "mean_excess": 0.03137499999999999,
+   "mean_realised_effect": -0.0499984445063412,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 402,
+     "INCONCLUSIVE": 98
+    },
+    "v3": {
+     "FAIL": 19,
+     "INCONCLUSIVE": 481
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 120,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 222,
+     "pass": 278
+    },
+    "v3:noninferiority": {
+     "fail": 28,
+     "open": 443,
+     "pass": 29
+    }
+   },
+   "mean_diff": -0.05177500000000005,
+   "mean_excess": 0.031458333333333345,
+   "mean_realised_effect": -0.049998255320966474,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 500
+    },
+    "v3": {
+     "FAIL": 28,
+     "INCONCLUSIVE": 443,
+     "PASS": 29
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 40,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 2,
+     "open": 498
+    },
+    "v3:noninferiority": {
+     "fail": 7,
+     "open": 493
+    }
+   },
+   "mean_diff": -0.004699999999999998,
+   "mean_excess": 0.0040999999999999995,
+   "mean_realised_effect": 0.0,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 325,
+     "INCONCLUSIVE": 175
+    },
+    "v3": {
+     "FAIL": 9,
+     "INCONCLUSIVE": 491
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 120,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 71,
+     "pass": 429
+    },
+    "v3:noninferiority": {
+     "open": 301,
+     "pass": 199
+    }
+   },
+   "mean_diff": 0.0026916666666666664,
+   "mean_excess": -0.0026666666666666666,
+   "mean_realised_effect": 0.0,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 493,
+     "INCONCLUSIVE": 7
+    },
+    "v3": {
+     "INCONCLUSIVE": 302,
+     "PASS": 198
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 40,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 500
+    },
+    "v3:noninferiority": {
+     "open": 500
+    }
+   },
+   "mean_diff": 0.09959999999999997,
+   "mean_excess": -0.05975000000000001,
+   "mean_realised_effect": 0.09870394253016362,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 72,
+     "INCONCLUSIVE": 427,
+     "PASS": 1
+    },
+    "v3": {
+     "INCONCLUSIVE": 500
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.6,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 120,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "pass": 500
+    },
+    "v3:noninferiority": {
+     "open": 8,
+     "pass": 492
+    }
+   },
+   "mean_diff": 0.0959416666666665,
+   "mean_excess": -0.055675000000000016,
+   "mean_realised_effect": 0.09871009983350504,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 210,
+     "INCONCLUSIVE": 290
+    },
+    "v3": {
+     "INCONCLUSIVE": 8,
+     "PASS": 492
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.15,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.4,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 120,
+     "open": 377,
+     "pass": 3
+    },
+    "v3:noninferiority": {
+     "fail": 433,
+     "open": 67
+    }
+   },
+   "mean_diff": -0.14986249999999993,
+   "mean_excess": 0.13678749999999998,
+   "mean_realised_effect": -0.149454061469,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 433,
+     "INCONCLUSIVE": 67
+    },
+    "v3": {
+     "FAIL": 433,
+     "INCONCLUSIVE": 67
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.15,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.15
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 140,
+     "open": 359,
+     "pass": 1
+    },
+    "v3:noninferiority": {
+     "fail": 415,
+     "open": 85
+    }
+   },
+   "mean_diff": -0.15911249999999985,
+   "mean_excess": 0.14435000000000003,
+   "mean_realised_effect": -0.15643912970872098,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 419,
+     "INCONCLUSIVE": 81
+    },
+    "v3": {
+     "FAIL": 415,
+     "INCONCLUSIVE": 85
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.4,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 201,
+     "pass": 299
+    },
+    "v3:noninferiority": {
+     "fail": 17,
+     "open": 450,
+     "pass": 33
+    }
+   },
+   "mean_diff": -0.051750000000000025,
+   "mean_excess": 0.04591250000000001,
+   "mean_realised_effect": -0.04995689870581936,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 17,
+     "INCONCLUSIVE": 454,
+     "PASS": 29
+    },
+    "v3": {
+     "FAIL": 17,
+     "INCONCLUSIVE": 450,
+     "PASS": 33
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.15
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 1,
+     "open": 357,
+     "pass": 142
+    },
+    "v3:noninferiority": {
+     "fail": 53,
+     "open": 427,
+     "pass": 20
+    }
+   },
+   "mean_diff": -0.0681125,
+   "mean_excess": 0.062275,
+   "mean_realised_effect": -0.07056755195214023,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 53,
+     "INCONCLUSIVE": 432,
+     "PASS": 15
+    },
+    "v3": {
+     "FAIL": 53,
+     "INCONCLUSIVE": 427,
+     "PASS": 20
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.4,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 8,
+     "pass": 492
+    },
+    "v3:noninferiority": {
+     "open": 170,
+     "pass": 330
+    }
+   },
+   "mean_diff": -0.0012625000000000013,
+   "mean_excess": 0.0006125000000000002,
+   "mean_realised_effect": 0.0,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "INCONCLUSIVE": 174,
+     "PASS": 326
+    },
+    "v3": {
+     "INCONCLUSIVE": 170,
+     "PASS": 330
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.15
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 195,
+     "pass": 305
+    },
+    "v3:noninferiority": {
+     "fail": 10,
+     "open": 417,
+     "pass": 73
+    }
+   },
+   "mean_diff": -0.036150000000000015,
+   "mean_excess": 0.032924999999999975,
+   "mean_realised_effect": -0.03390518658792179,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 10,
+     "INCONCLUSIVE": 424,
+     "PASS": 66
+    },
+    "v3": {
+     "FAIL": 10,
+     "INCONCLUSIVE": 418,
+     "PASS": 72
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.4,
+    "tasks": 80,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "pass": 500
+    },
+    "v3:noninferiority": {
+     "open": 12,
+     "pass": 488
+    }
+   },
+   "mean_diff": 0.033312500000000016,
+   "mean_excess": -0.024912500000000025,
+   "mean_realised_effect": 0.034456383837804035,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 465,
+     "PASS": 35
+    },
+    "v2": {
+     "INCONCLUSIVE": 13,
+     "PASS": 487
+    },
+    "v3": {
+     "INCONCLUSIVE": 12,
+     "PASS": 488
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 80,
+    "tau": 0.15
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 6,
+     "pass": 494
+    },
+    "v3:noninferiority": {
+     "open": 84,
+     "pass": 416
+    }
+   },
+   "mean_diff": 0.0247,
+   "mean_excess": -0.01996250000000002,
+   "mean_realised_effect": 0.024735473726776352,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "INCONCLUSIVE": 85,
+     "PASS": 415
+    },
+    "v3": {
+     "INCONCLUSIVE": 84,
+     "PASS": 416
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 40,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "fail": 2,
+     "open": 498
+    },
+    "v3:noninferiority": {
+     "fail": 23,
+     "open": 477
+    }
+   },
+   "mean_diff": -0.04772499999999998,
+   "mean_excess": 0.04305,
+   "mean_realised_effect": -0.05000000000000044,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 23,
+     "INCONCLUSIVE": 453,
+     "PASS": 24
+    },
+    "v3": {
+     "FAIL": 23,
+     "INCONCLUSIVE": 477
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": -0.05,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 120,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 186,
+     "pass": 314
+    },
+    "v3:noninferiority": {
+     "fail": 20,
+     "open": 451,
+     "pass": 29
+    }
+   },
+   "mean_diff": -0.04950000000000003,
+   "mean_excess": 0.04503333333333338,
+   "mean_realised_effect": -0.050000000000000426,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "FAIL": 20,
+     "INCONCLUSIVE": 454,
+     "PASS": 26
+    },
+    "v3": {
+     "FAIL": 20,
+     "INCONCLUSIVE": 451,
+     "PASS": 29
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 40,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 500
+    },
+    "v3:noninferiority": {
+     "fail": 1,
+     "open": 499
+    }
+   },
+   "mean_diff": -0.0014499999999999988,
+   "mean_excess": 0.0011749999999999996,
+   "mean_realised_effect": 0.0,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 495,
+     "PASS": 5
+    },
+    "v2": {
+     "FAIL": 1,
+     "INCONCLUSIVE": 361,
+     "PASS": 138
+    },
+    "v3": {
+     "FAIL": 1,
+     "INCONCLUSIVE": 499
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.0,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 120,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 5,
+     "pass": 495
+    },
+    "v3:noninferiority": {
+     "open": 148,
+     "pass": 352
+    }
+   },
+   "mean_diff": 0.0017249999999999989,
+   "mean_excess": -0.0017166666666666656,
+   "mean_realised_effect": 0.0,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 500
+    },
+    "v2": {
+     "INCONCLUSIVE": 152,
+     "PASS": 348
+    },
+    "v3": {
+     "INCONCLUSIVE": 148,
+     "PASS": 352
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 40,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "open": 500
+    },
+    "v3:noninferiority": {
+     "open": 500
+    }
+   },
+   "mean_diff": 0.05649999999999993,
+   "mean_excess": -0.050899999999999994,
+   "mean_realised_effect": 0.05576104338995471,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 333,
+     "PASS": 167
+    },
+    "v2": {
+     "INCONCLUSIVE": 44,
+     "PASS": 456
+    },
+    "v3": {
+     "INCONCLUSIVE": 500
+    }
+   }
+  },
+  {
+   "cell": {
+    "delta": 0.1,
+    "mu": 0.9,
+    "reps": 2,
+    "rho": 0.15,
+    "tasks": 120,
+    "tau": 0.0
+   },
+   "gates": {
+    "v3:excess": {
+     "pass": 500
+    },
+    "v3:noninferiority": {
+     "pass": 500
+    }
+   },
+   "mean_diff": 0.05708333333333335,
+   "mean_excess": -0.048583333333333374,
+   "mean_realised_effect": 0.05604852482630965,
+   "n_sim": 500,
+   "resamples": 1000,
+   "verdicts": {
+    "count": {
+     "FAIL": 497,
+     "PASS": 3
+    },
+    "v2": {
+     "PASS": 500
+    },
+    "v3": {
+     "PASS": 500
+    }
+   }
+  }
+ ],
+ "meta": {
+  "bootstrap_resamples": 1000,
+  "cells": 72,
+  "design": "docs/experiments/gate-calibration-design.md",
+  "master_seed": 20260607,
+  "n_sim": 1000,
+  "simulations": 62000
+ }
+}

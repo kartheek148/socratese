@@ -80,6 +80,14 @@ def test_v3_fields_never_leak_into_v1_or_v2_and_json_validates_only_as_its_own_v
     assert len({v1.policy_hash(), v2.policy_hash(), v3.policy_hash()}) == 3
 
 
+def test_a_paired_policy_needs_at_least_two_baseline_draws() -> None:
+    data = LOW3.model_dump(mode="json")
+    for bad in (0, 1):
+        with pytest.raises(ValidationError):
+            PairedPolicy.model_validate({**data, "min_baseline_draws": bad})
+    assert PairedPolicy.model_validate({**data, "min_baseline_draws": 2}) == LOW3
+
+
 def test_policy_set_and_loader_expose_paired_v3() -> None:
     assert "paired-v3" in POLICY_SETS
     assert builtin_policies("paired-v3") == V3
@@ -250,8 +258,17 @@ def test_variants_are_grouped_over_all_their_scored_tasks() -> None:
         trial("a", [True, True], [False, False], variant="w"),
         trial("b", [False, False], [False, False], variant="w"),  # unselected still counts as 0
         trial("c", [True, True], [True, True], variant="x"),
+        trial("d", [True, False], [True, True], variant="x"),  # better than the re-draw: negative
     )
-    assert ev.variant_excess == {"w": [1.0, 0.0], "x": [0.0]}
+    assert ev.variant_excess == {"w": [1.0, 0.0], "x": [0.0, -1.0]}
+
+
+def test_no_rows_means_zero_baseline_draws_and_an_open_gate_that_says_why() -> None:
+    ev = excess_of()
+    assert ev.excess == [] and ev.min_baseline_draws == 0 and ev.n_unreplicated == 0
+    gate = excess_regression_gate(LOW3, ev3([], draws=0))
+    assert gate[0] == "open" and "fewer than 2 baseline draws" in gate[1]
+    assert "no scorable" in excess_regression_gate(LOW3, ev3([]))[1]
 
 
 def test_excess_evidence_is_opt_in_and_earlier_reports_serialise_unchanged() -> None:
@@ -315,10 +332,23 @@ def test_excess_gate_passes_fails_or_stays_open_by_its_bounds_and_the_size_floor
     assert excess_regression_gate(LOW3, ev3([1.0] * 10))[0] == "fail"
 
 
+def test_excess_gate_tolerance_boundary_is_inclusive() -> None:
+    at = LOW3.model_copy(update={"max_excess_regression": 0.5})
+    status, _ = excess_regression_gate(at, ev3([0.5] * 80))  # bounds exactly at the tolerance
+    assert status == "pass"
+    below = at.model_copy(update={"max_excess_regression": 0.49})
+    assert excess_regression_gate(below, ev3([0.5] * 80))[0] == "fail"
+
+
 def test_excess_is_judged_against_the_class_tolerance() -> None:
     values = [0.5] * 6 + [0.0] * 74  # mean 3.75%: inside low's 10%, outside medium's 5% bound
     assert excess_regression_gate(LOW3, ev3(values))[0] == "pass"
     assert excess_regression_gate(MED3, ev3(values))[0] != "pass"
+
+
+def test_noninferiority_floor_boundary_is_exact() -> None:
+    assert paired_noninferiority_gate(LOW3, ev3([0.0] * 59, diffs=[0.0] * 59))[0] == "pass"
+    assert paired_noninferiority_gate(LOW3, ev3([0.0] * 58, diffs=[0.0] * 58))[0] == "open"
 
 
 def test_noninferiority_gate_has_an_evidence_size_floor() -> None:
@@ -339,7 +369,7 @@ def test_variant_gate_fails_only_on_a_clearly_high_lower_bound() -> None:
         [0.0] * 20,
         variants={
             "bad": [0.5] * 12,  # lower bound 0.5 > 0.2: fails
-            "noisy": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0],  # mean 0.2, LB below: fine
+            "noisy": [1.0] * 3 + [0.0] * 7,  # mean 0.3 > 0.2 but the lower bound is below it
             "small": [1.0] * 7,  # fewer than 8 tasks: never blocks
         },
     )
@@ -348,11 +378,24 @@ def test_variant_gate_fails_only_on_a_clearly_high_lower_bound() -> None:
     assert variant_excess_gates(LOW3, ev.model_copy(update={"excess": None})) == []
 
 
+def test_variant_gate_boundaries_are_exact() -> None:
+    at = LOW3.model_copy(update={"max_variant_excess": 0.5})
+    # exactly min_variant_tasks tasks are judged; one fewer are not
+    assert variant_excess_gates(LOW3, ev3([], variants={"v": [1.0] * 8})) != []
+    assert variant_excess_gates(LOW3, ev3([], variants={"v": [1.0] * 7})) == []
+    # a lower bound exactly at the tolerance does not fail (0.5 sums exactly)
+    assert variant_excess_gates(at, ev3([], variants={"v": [0.5] * 8})) == []
+    assert variant_excess_gates(at, ev3([], variants={"v": [0.6] * 8})) != []
+
+
 def test_relative_gates_switch_with_the_policy_kind() -> None:
     ev = ev3([0.0] * 80)
     v3_text = " ".join(g[1] for g in relative_gates(LOW3, ev) if g)
     assert "excess regression" in v3_text
     assert len([g for g in relative_gates(LOW3, ev, require_paired=False) if g]) == 1
+    small = ev3([0.0] * 24)
+    assert [g[0] for g in relative_gates(LOW3, small) if g] == ["open", "open"]  # both below floor
+    assert "underpowered" in relative_gates(LOW3, small)[1][1]  # type: ignore[index]
 
 
 # ---- verdict --------------------------------------------------------------------------------

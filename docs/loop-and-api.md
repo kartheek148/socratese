@@ -36,7 +36,8 @@ Supply a JSON file (`--loop-policy FILE` or `EE_LOOP_POLICY_FILE`); unknown fiel
 ```
 ee-loop learn    --tenant T [--tenant U ...] [--once] [--every S] [--poll S]
 ee-loop evaluate --tenant T ... --llm fake|vertex --root DIR --private-root DIR [--workers N]
-                 [--seeds 0 1] [--baseline-cache DIR] [--policy-set default|risk-v2] [--policy-file F]
+                 [--seeds 0 1] [--baseline-cache DIR] [--policy-set default|risk-v2|paired-v3] [--policy-file F]
+                 [--counterfactual-policy-set SET ...]   # record another set's verdict on the same evidence
                  [--no-staged] [--memory-control] [--no-serving-evidence]
 ee-loop run      (both sets of flags)           # supervises learn + evaluate
 ee-loop request  --tenant T --plane learning|evaluator [--force]   # queue a cycle (what the API does)

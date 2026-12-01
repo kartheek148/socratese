@@ -150,6 +150,23 @@ M6.2 adds `ee-eval evaluate --serving-evidence` (final-outcome paired evidence r
 
 M6.1 adds per-family *cell* verdicts at the controller's contractual 10-point margin, paired validation priors (`ee-ctl train --paired-from`, `simulate --prior`), the validation-size curve (`ee-ctl prior-curve`) and a synthetic drift replay (`simulate --drift-start`). Results, including the fragile margin and the negative drift result: [evaluations/evidence-driven-controller-report.md](./evaluations/evidence-driven-controller-report.md).
 
+## Replicate-calibrated policy and power tools (M6.7)
+
+`default-low` / `-v2` are unchanged (their hashes are pinned). `paired-v3` (`default-low-v3`, `-medium-v3`, `-high-v3`) is a third, opt-in policy set. Audit: [research/m6_7_gate_audit.md](./research/m6_7_gate_audit.md); frozen design, parameters and pre-registered operating-characteristic (OC) specification: [experiments/gate-calibration-design.md](./experiments/gate-calibration-design.md); results: [evaluations/gate-calibration-report.md](./evaluations/gate-calibration-report.md); ADR [0021](./decisions/0021-replicate-calibrated-promotion-policy.md).
+
+* **Excess-regression gate.** The old regression gates compare the asset with a baseline draw that was selected because it solved the task; a second draw of the *same* baseline fails 0-36% of those tasks, so no asset could pass outside ceiling families. `paired-v3` bounds the share of paired tasks the asset broke *beyond the baseline's own re-draw* (the first baseline draw only selects). It needs **>= 2 seeds**: run with `--seeds 0 1`.
+* **Evidence-size floors.** The paired non-inferiority and excess gates cannot PASS below `min_paired_tasks` (59 / 149 / 183 for low / medium / high); the verdict is INCONCLUSIVE with an explicit `underpowered: N paired tasks, policy requires M`.
+* **Sized rollout gates.** Shadow and canary acceptance rules come from exact binomial design (low: shadow >= 7 of 9, canary >= 16 of 21), encoded in the existing policy fields; no registry change.
+
+```
+uv run ee-loop run ... --policy-set paired-v3 --seeds 0 1 --counterfactual-policy-set default --counterfactual-policy-set risk-v2
+uv run ee-policy oc --out-json oc.json --report oc.md --workers 7    # the pre-registered simulation (about 1 h of CPU)
+uv run ee-policy power --mu 0.6 --icc 0.15                             # tasks needed / smallest detectable effect
+uv run ee-policy noise --draw A.json:A --draw B.json:A                 # run-to-run noise of one procedure
+uv run ee-policy replay --reports reports.json --baseline c.json:A --baseline c.json:F --treatment e.json:A   # EXPLORATORY
+```
+`paired-v3` has been validated by simulation and an exploratory replay only; the real-model confirmation is deferred (design section 10). The absolute success floors are unchanged and still reject assets that stay below them.
+
 ## Known limitations
 
 * Evaluation uses the simulated benchmark. `--seeds` re-runs every task once per seed and `--workers` runs them concurrently; with `ee-bench generate --private --scale N` suites can be made larger (v2 results used x3 and 2 seeds). Repeats of one task are correlated, so the Wilson intervals are optimistic and the sample-size gates (`min_*_n`) count **distinct tasks**. `max_regressions` is an absolute count and gets stricter as runs grow. Real-model results still vary run to run. First multi-seed results: [evaluations/v2-multiseed-evaluation-and-production-run.md](./evaluations/v2-multiseed-evaluation-and-production-run.md).

@@ -110,6 +110,9 @@ def test_design_effect_and_paired_sd() -> None:
     assert sd1 == pytest.approx(0.6387, abs=1e-4)
     assert paired_sd(0.6, 0.15, 4) == pytest.approx(sd1 / 2)
     assert paired_sd(0.6, 0.15, 4, tau=0.2) > paired_sd(0.6, 0.15, 4)
+    assert paired_sd(0.5, 0.0, 1, tau=0.3) == pytest.approx(
+        (0.5 + 0.3**2) ** 0.5
+    )  # tau adds variance
     assert paired_sd(1.0, 0.0, 1) == 0.0  # ceiling family: no draw noise
     with pytest.raises(ValueError):
         paired_sd(1.2, 0.1, 1)

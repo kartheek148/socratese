@@ -1,5 +1,6 @@
 """Markdown for the gate operating-characteristic study (pure; reads `policy_oc` results)."""
 
+import json
 from collections.abc import Sequence
 
 from experience_engine.domain.evaluation import Verdict
@@ -136,7 +137,7 @@ def render_oc(
         "Specification: `docs/experiments/gate-calibration-design.md` section 5.",
         "",
         "```json",
-        __import__("json").dumps(meta, indent=1, sort_keys=True),
+        json.dumps(meta, indent=1, sort_keys=True),
         "```",
         "",
         "## Pre-registered requirements",

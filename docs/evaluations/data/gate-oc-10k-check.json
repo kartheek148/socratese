@@ -1,0 +1,65 @@
+[
+ {
+  "cell": "mu=0.98|delta=-0.05|T=80|R=2|rho=0.15|tau=0.00",
+  "n_sim": 400,
+  "verdicts": {
+   "INCONCLUSIVE": 362,
+   "PASS": 33,
+   "FAIL": 5
+  },
+  "v2": {
+   "INCONCLUSIVE": 362,
+   "PASS": 33,
+   "FAIL": 5
+  }
+ },
+ {
+  "cell": "mu=0.60|delta=-0.05|T=24|R=1|rho=0.15|tau=0.00",
+  "n_sim": 400,
+  "verdicts": {
+   "INCONCLUSIVE": 385,
+   "FAIL": 15
+  },
+  "v2": {
+   "INCONCLUSIVE": 233,
+   "FAIL": 167
+  }
+ },
+ {
+  "cell": "mu=0.60|delta=-0.05|T=80|R=2|rho=0.15|tau=0.00",
+  "n_sim": 400,
+  "verdicts": {
+   "INCONCLUSIVE": 355,
+   "PASS": 22,
+   "FAIL": 23
+  },
+  "v2": {
+   "FAIL": 398,
+   "INCONCLUSIVE": 2
+  }
+ },
+ {
+  "cell": "mu=0.60|delta=+0.10|T=80|R=2|rho=0.15|tau=0.00",
+  "n_sim": 400,
+  "verdicts": {
+   "PASS": 368,
+   "INCONCLUSIVE": 32
+  },
+  "v2": {
+   "FAIL": 121,
+   "INCONCLUSIVE": 279
+  }
+ },
+ {
+  "cell": "mu=0.98|delta=+0.00|T=80|R=2|rho=0.15|tau=0.00",
+  "n_sim": 400,
+  "verdicts": {
+   "INCONCLUSIVE": 20,
+   "PASS": 380
+  },
+  "v2": {
+   "INCONCLUSIVE": 20,
+   "PASS": 380
+  }
+ }
+]
