@@ -213,4 +213,11 @@ R1-R3 are reported as hit/miss with the data; none is required for the milestone
   corrects for is measured per model and must be re-measured for another (`ee-policy noise`).
 
 ## 10. Deviation log
-(none yet)
+Entries are appended; nothing above is edited.
+
+1. **S5 wording (before any OC run; no simulation result existed).** Section 5 says S5 requires
+   "`P(PASS) = 0` and verdict never FAIL" below the evidence floor. That contradicts D2, under which G2'
+   keeps its nominal size below the floor (it FAILs when its upper bound is already below `-margin`).
+   Corrected to: S5 = `P(PASS) = 0` **and** `P(FAIL) <= 0.05` for `delta >= -0.05` at `T = 24`, `R = 1`
+   (the same bound as S4). The intent (an underpowered evidence set can never promote, and rarely
+   condemns a harmless asset) is unchanged.
