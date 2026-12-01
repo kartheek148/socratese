@@ -5,6 +5,12 @@
 
   ee-policy noise --draw RESULTS.json:ARM --draw RESULTS.json:ARM [--out noise.md]
 
+  ee-policy oc --out-json oc.json --report oc.md [--workers N] [--n-sim 1000]
+  ee-policy power [--mu 0.6] [--icc 0.15]
+
+`oc` runs the pre-registered operating-characteristic study of the count, v2 and paired-v3 gates
+(simulation, no model calls); `power` prints sizing tables from `evaluation/power.py`.
+
 `noise` measures run-to-run noise from two draws of one procedure on the same tasks (for example
 arm A of two runs, or arm A and the empty-registry control F of one run): the null regression
 rate and intraclass correlation that regression gates and sample sizes must be calibrated against.
@@ -30,6 +36,15 @@ from experience_engine.domain.experiment import ExperimentResult
 from experience_engine.evaluation.noise import noise_table, render_noise
 from experience_engine.evaluation.paired import task_rates
 from experience_engine.evaluation.policy_confirmation_report import SetInputs, render_confirmation
+from experience_engine.evaluation.policy_oc import (
+    MASTER_SEED,
+    results_to_json,
+    run_grid,
+    sensitivity_grid,
+    sized_rule_table,
+    specification_grid,
+)
+from experience_engine.evaluation.policy_oc_report import render_oc
 from experience_engine.experiment_cli import load_discovery_experience
 
 
@@ -108,6 +123,36 @@ def _noise(args: argparse.Namespace) -> int:
     return 0
 
 
+def _oc(args: argparse.Namespace) -> int:
+    resamples = args.resamples
+    jobs = specification_grid(args.n_sim, 2 * args.n_sim)
+    if not args.no_sensitivity:
+        jobs += sensitivity_grid(max(1, args.n_sim // 2))
+    results = run_grid(jobs, resamples=resamples, workers=args.workers)
+    sized = sized_rule_table()
+    meta = {
+        "master_seed": MASTER_SEED,
+        "n_sim": args.n_sim,
+        "bootstrap_resamples": resamples,
+        "cells": len(results),
+        "simulations": sum(r.n_sim for r in results),
+        "design": "docs/experiments/gate-calibration-design.md",
+    }
+    Path(args.out_json).write_text(results_to_json(results, meta) + "\n")
+    text = render_oc(meta, results, sized)
+    if args.report:
+        Path(args.report).write_text(text)
+    print(text[: text.index("## Main grid")])
+    return 0
+
+
+def _power(args: argparse.Namespace) -> int:
+    from experience_engine.evaluation.power_report import render_power
+
+    print(render_power(args.mu, args.icc))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ee-policy")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -115,6 +160,18 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--tenant", required=True)
     c.add_argument("--out", required=True)
     c.set_defaults(func=_collect)
+    o = sub.add_parser("oc")
+    o.add_argument("--out-json", required=True)
+    o.add_argument("--report", default=None)
+    o.add_argument("--workers", type=int, default=4)
+    o.add_argument("--n-sim", type=int, default=1000)
+    o.add_argument("--resamples", type=int, default=1000)
+    o.add_argument("--no-sensitivity", action="store_true")
+    o.set_defaults(func=_oc)
+    w = sub.add_parser("power")
+    w.add_argument("--mu", type=float, default=0.6)
+    w.add_argument("--icc", type=float, default=0.15)
+    w.set_defaults(func=_power)
     n = sub.add_parser("noise")
     n.add_argument("--draw", action="append", required=True, metavar="RESULTS.json:ARM")
     n.add_argument("--out", default=None)
