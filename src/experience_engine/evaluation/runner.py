@@ -14,7 +14,7 @@ from typing import Any
 from experience_engine.bench.dataset import BenchTask, DatasetLoader, LoadedSplit
 from experience_engine.domain.benchmark import AgentConfig, ModelSettings, Split
 from experience_engine.domain.capability import CapabilityState, definition_hash
-from experience_engine.domain.evaluation import Arm, EvaluationReport
+from experience_engine.domain.evaluation import AnyPolicy, Arm, EvaluationReport
 from experience_engine.evaluation.arms import (
     ArmRunner,
     SharedArm,
@@ -25,6 +25,7 @@ from experience_engine.evaluation.baseline_cache import BaselineStore
 from experience_engine.evaluation.engine import EvaluationPlan, evaluate
 from experience_engine.evaluation.experiment_arms import make_baseline_arm, make_runtime_arm
 from experience_engine.evaluation.memory_eval import evaluate_memory, make_memory_asset_arm
+from experience_engine.evaluation.policy import builtin_policies
 from experience_engine.evaluation.sequential import StagePlan
 from experience_engine.execution.capability_runtime import (
     CapabilityRuntime,
@@ -62,6 +63,16 @@ class EvalSettings:
     staged: bool = True  # stop a clearly failing evaluation early (the gates are unchanged)
     memory_control: bool = False  # the B_MEMORY overhead arm feeds no gate; off to save tokens
     serving_evidence: bool = True  # also measure the capability as production serves it
+    # built-in policy sets whose verdicts are recorded on the same evidence and never acted on
+    counterfactual_sets: tuple[str, ...] = ()
+
+
+def _counterfactuals(settings: EvalSettings, governing: AnyPolicy) -> list[AnyPolicy]:
+    return [
+        p
+        for name in settings.counterfactual_sets
+        if (p := builtin_policies(name)[governing.risk_class]).name != governing.name
+    ]
 
 
 @dataclass
@@ -217,6 +228,7 @@ class CapabilityRunner:
             verifier_version=kit.verifier.version,
             model_settings=kit.model.model_dump(mode="json"),
             seeds=list(s.seeds),
+            counterfactual_policies=_counterfactuals(s, self._registry.policy_for(rec)),
             workers=s.workers,
             learning_tokens=tokens,
             learning_wall_ms=wall,
@@ -300,6 +312,7 @@ class MemoryRunner:
             verifier_version=kit.verifier.version,
             model_settings=kit.model.model_dump(mode="json"),
             seeds=list(s.seeds),
+            counterfactual_policies=_counterfactuals(s, self._registry.policy_for(rec)),
             workers=s.workers,
             stages=StagePlan() if s.staged else None,
         )

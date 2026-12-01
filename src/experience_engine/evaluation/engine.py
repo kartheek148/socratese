@@ -34,6 +34,7 @@ from experience_engine.domain.evaluation import (
     CounterfactualVerdict,
     EvaluationReport,
     LifecycleCost,
+    PairedPolicy,
     ServingEvidence,
     Suite,
     TaskResult,
@@ -409,7 +410,10 @@ def evaluate(plan: EvaluationPlan) -> EvaluationReport:
         baseline_tokens_per_success=(tok_a_all / ok_a) if ok_a else None,
     )
 
-    evidence = build_risk_evidence(rows, plan.treatment.value)
+    needs_excess = any(
+        isinstance(p, PairedPolicy) for p in (plan.policy, *plan.counterfactual_policies)
+    )
+    evidence = build_risk_evidence(rows, plan.treatment.value, with_excess=needs_excess)
     counterfactuals: list[CounterfactualVerdict] = []
     if early:
         verdict, reasons = Verdict.FAIL, [f"EARLY STOP {r}" for r in early]

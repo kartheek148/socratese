@@ -163,6 +163,7 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
             staged=not args.no_staged,
             memory_control=args.memory_control,
             serving_evidence=not args.no_serving_evidence,
+            counterfactual_sets=tuple(args.counterfactual_policy_set or ()),
         ),
         baseline_store=(
             make_baseline_store(
@@ -271,6 +272,8 @@ def _evaluator_flags(args: argparse.Namespace) -> list[str]:
             out += [flag, str(value)]
     if args.seeds:
         out += ["--seeds", *map(str, args.seeds)]
+    for name in args.counterfactual_policy_set or ():
+        out += ["--counterfactual-policy-set", name]
     for flag, on in (
         ("--no-staged", args.no_staged),
         ("--memory-control", args.memory_control),
@@ -337,6 +340,12 @@ def _evaluator_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--baseline-cache", default=None)
     p.add_argument("--policy-file", default=os.environ.get("EE_PROMOTION_POLICY_FILE"))
     p.add_argument("--policy-set", choices=POLICY_SETS, default="default")
+    p.add_argument(
+        "--counterfactual-policy-set",
+        action="append",
+        choices=POLICY_SETS,
+        help="record this set's verdict on the same evidence (never acted on); repeatable",
+    )
     p.add_argument("--no-staged", action="store_true")
     p.add_argument("--memory-control", action="store_true")
     p.add_argument("--no-serving-evidence", action="store_true")

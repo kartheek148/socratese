@@ -324,7 +324,7 @@ def test_v1_and_v2_json_never_cross_validate_and_round_trip() -> None:
 
 
 def test_policy_sets_and_policy_files(tmp_path: Path) -> None:
-    assert POLICY_SETS == ("default", "risk-v2")
+    assert POLICY_SETS[:2] == ("default", "risk-v2")  # `paired-v3` (M6.7) is asserted in its tests
     assert load_policies(None)["low"].policy_hash() == V1_LOW_HASH
     assert isinstance(load_policies(None, "risk-v2")["low"], RiskBasedPolicy)
     with pytest.raises(ValueError, match="unknown policy set"):

@@ -188,7 +188,41 @@ class RiskBasedPolicy(PromotionPolicy):
     bootstrap_seed: int
 
 
-AnyPolicy = RiskBasedPolicy | PromotionPolicy
+class PairedPolicy(RiskBasedPolicy):
+    """Replicate-calibrated criteria (M6.7, `*-v3`; docs/experiments/gate-calibration-design.md).
+
+    The regression gate bounds *excess* gross harm: how many tasks the asset broke beyond what a
+    second draw of the baseline itself breaks, as a share of all paired tasks. Evidence-size floors
+    turn "cannot be shown at this size" into an explicit INCONCLUSIVE. Rollout gates are sized by
+    exact binomial design and encoded in the inherited rollout fields. Inherited risk-based fields
+    that this method does not read keep their v2 values (as `max_regressions` does for v2)."""
+
+    method: Literal["paired-noninferiority-excess/1"]  # type: ignore[assignment]
+    max_excess_regression: float = Field(ge=0, le=1)  # delta, share of the paired-task population
+    min_paired_tasks: int = Field(ge=1)  # evidence-size floor for the non-inferiority/excess gates
+    min_baseline_draws: int = Field(ge=2)  # the first draw selects, the others are comparators
+    max_variant_excess: float = Field(ge=0, le=1)
+    min_variant_tasks: int = Field(ge=1)
+
+
+AnyPolicy = PairedPolicy | RiskBasedPolicy | PromotionPolicy
+
+
+class ExcessEvidence(_Frozen):
+    """Replicate-calibrated harm evidence for `PairedPolicy` (M6.7).
+
+    Per paired task (held-out + transfer) `e_t = 1[first baseline draw verified] * (asset failure
+    rate - failure rate of the remaining baseline draws)`. The first draw only selects, so a no-op
+    asset has E[e_t] = 0. Tasks that cannot be scored (UNKNOWN first draw, no valid comparator or
+    asset draw) are dropped and counted; tasks with fewer than the required baseline draws are
+    counted in `n_unreplicated` and make the gate OPEN."""
+
+    excess: list[float]  # e_t per scored paired task (unselected tasks contribute 0.0)
+    n_selected: int  # tasks whose first baseline draw verified
+    n_dropped: int
+    n_unreplicated: int
+    min_baseline_draws: int  # smallest number of baseline draws over scored tasks
+    variant_excess: dict[str, list[float]]  # variant -> e_t of that variant's scored tasks
 
 
 class RiskEvidence(_Frozen):
@@ -205,6 +239,15 @@ class RiskEvidence(_Frozen):
     source_tasks: int
     source_mass: float  # sum over source tasks of the treatment success fraction
     termination_counts: dict[str, int]  # treatment terminations over all runs
+    # M6.7 (optional; omitted from the serialised form when None, so earlier reports are unchanged)
+    excess: ExcessEvidence | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unset_excess(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.excess is None:
+            data.pop("excess", None)
+        return data
 
 
 class CounterfactualVerdict(_Frozen):
@@ -382,4 +425,44 @@ def default_policies_v2() -> dict[str, RiskBasedPolicy]:
         data["name"] = f"{base.name}-v2"
         data["version"] = 2
         out[risk] = RiskBasedPolicy.model_validate(data)
+    return out
+
+
+def default_policies_v3() -> dict[str, PairedPolicy]:
+    """`paired-v3`, frozen by docs/experiments/gate-calibration-design.md section 4.
+
+    Success, lower-bound, false-applicability, sample-size, token-ratio, `canary_fraction`,
+    confidence, margins and bootstrap settings equal `default-*-v2`. New: the excess gate, the
+    evidence-size floors (`evaluation.power.zero_event_tasks`) and rollout rules sized by
+    `evaluation.power.sized_acceptance`; the literals below are checked against those derivations by
+    tests."""
+    v2 = default_policies_v2()
+    spec = {
+        "low": dict(
+            max_excess_regression=0.10, min_paired_tasks=59, max_variant_excess=0.20,
+            min_shadow_observations=9, max_shadow_failure_rate=(9 - 7) / 9 + 1e-9,
+            min_canary_observations=21, min_canary_success_rate=16 / 21,
+        ),
+        "medium": dict(
+            max_excess_regression=0.05, min_paired_tasks=149, max_variant_excess=0.10,
+            min_shadow_observations=15, max_shadow_failure_rate=(15 - 12) / 15 + 1e-9,
+            min_canary_observations=28, min_canary_success_rate=24 / 28,
+        ),
+        "high": dict(
+            max_excess_regression=0.02, min_paired_tasks=183, max_variant_excess=0.05,
+            min_shadow_observations=19, max_shadow_failure_rate=(19 - 17) / 19 + 1e-9,
+            min_canary_observations=34, min_canary_success_rate=32 / 34,
+        ),
+    }  # fmt: skip
+    out: dict[str, PairedPolicy] = {}
+    for risk, base in v2.items():
+        data = {**base.model_dump(), **spec[risk]}
+        data.update(
+            method="paired-noninferiority-excess/1",
+            min_baseline_draws=2,
+            min_variant_tasks=8,
+            name=base.name.removesuffix("-v2") + "-v3",
+            version=3,
+        )
+        out[risk] = PairedPolicy.model_validate(data)
     return out

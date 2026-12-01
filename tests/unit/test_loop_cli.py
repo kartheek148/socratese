@@ -78,6 +78,25 @@ def test_the_supervisor_gives_each_worker_only_the_access_its_plane_may_hold(
         assert argv[argv.index("--every") + 1] == "60.0"
 
 
+def test_the_supervisor_forwards_policy_set_seeds_and_counterfactuals_to_the_evaluator_only(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    FakePopen.started = []
+    monkeypatch.setattr(subprocess, "Popen", FakePopen)
+    monkeypatch.setenv("EE_PRIVATE_DATASET_ROOT", "/secret/validation")
+    code = loop_cli.main(
+        ["run", "--tenant", "a", "--policy-set", "paired-v3", "--seeds", "0", "1",
+         "--counterfactual-policy-set", "default", "--counterfactual-policy-set", "risk-v2"]
+    )  # fmt: skip
+    assert code == 0
+    (learn_argv, _), (eval_argv, _) = FakePopen.started
+    assert eval_argv[eval_argv.index("--policy-set") + 1] == "paired-v3"
+    assert eval_argv[eval_argv.index("--seeds") + 1 : eval_argv.index("--seeds") + 3] == ["0", "1"]
+    cf = [eval_argv[i + 1] for i, a in enumerate(eval_argv) if a == "--counterfactual-policy-set"]
+    assert cf == ["default", "risk-v2"]
+    assert "--counterfactual-policy-set" not in learn_argv and "--policy-set" not in learn_argv
+
+
 def parse(*extra: str) -> Any:
     from argparse import ArgumentParser
 

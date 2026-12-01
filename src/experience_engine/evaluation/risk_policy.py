@@ -1,4 +1,4 @@
-"""Risk-based verdict (`*-v2`, M5.9) and the policy dispatcher (pure).
+"""Risk-based verdicts (`*-v2` M5.9, `*-v3` M6.7) and the policy dispatcher (pure).
 
 Gates are a conjunction (intersection-union test): every gate must hold at its own level, so
 promotion needs no alpha splitting. Statistical gates are three-valued: PASS when the evidence
@@ -9,6 +9,7 @@ never enter any gate except the optional token-ratio gate, which can only fail a
 from experience_engine.domain.evaluation import (
     AnyPolicy,
     Arm,
+    PairedPolicy,
     RiskBasedPolicy,
     RiskEvidence,
     Suite,
@@ -104,6 +105,95 @@ def variant_gates(policy: RiskBasedPolicy, evidence: RiskEvidence) -> list[Gate]
     return out
 
 
+def underpowered(policy: PairedPolicy, n: int) -> str:
+    return f"underpowered: {n} paired tasks, policy requires {policy.min_paired_tasks}"
+
+
+def paired_noninferiority_gate(policy: PairedPolicy, evidence: RiskEvidence) -> Gate:
+    """G2': the v2 paired gate, plus the evidence-size floor (never PASS below it)."""
+    status, text = noninferiority_gate(policy, evidence)
+    n = len(evidence.paired_diffs)
+    if status == "pass" and n < policy.min_paired_tasks:
+        return "open", f"{text}: {underpowered(policy, n)}"
+    return status, text
+
+
+def excess_regression_gate(policy: PairedPolicy, evidence: RiskEvidence) -> Gate:
+    """G1': gross harm beyond the baseline's own re-draw, as a share of the paired tasks."""
+    ex = evidence.excess
+    if ex is None:
+        return "open", "no replicate-calibrated evidence: needs >= 2 baseline draws per task"
+    if ex.n_unreplicated or ex.min_baseline_draws < policy.min_baseline_draws:
+        return (
+            "open",
+            f"{ex.n_unreplicated} paired task(s) with fewer than {policy.min_baseline_draws} "
+            "baseline draws: excess regression cannot be calibrated",
+        )
+    n = len(ex.excess)
+    if n == 0:
+        return "open", "no scorable paired tasks for the excess regression gate"
+    conf, delta = policy.confidence, policy.max_excess_regression
+    mean, lo, hi = paired_bootstrap_bounds(
+        ex.excess, conf, resamples=policy.bootstrap_resamples, seed=policy.bootstrap_seed
+    )
+    desc = (
+        f"excess regression {mean:+.1%} of {n} paired tasks ({ex.n_selected} solved by the "
+        f"baseline's selection draw), {conf:.1%} bounds [{lo:+.1%}, {hi:+.1%}]"
+    )
+    if lo > delta:
+        return "fail", f"{desc}: above tolerance {delta:.0%}"
+    if hi > delta:
+        return "open", f"{desc}: cannot show <= {delta:.0%}; more evidence needed"
+    if n < policy.min_paired_tasks:
+        return "open", f"{desc}: {underpowered(policy, n)}"
+    return "pass", desc
+
+
+def variant_excess_gates(policy: PairedPolicy, evidence: RiskEvidence) -> list[Gate]:
+    """G7': a variant fails only when its excess-regression *lower* bound exceeds the tolerance, so
+    a variant with little evidence can never block on noise."""
+    ex = evidence.excess
+    out: list[Gate] = []
+    if ex is None:
+        return out
+    for variant, values in sorted(ex.variant_excess.items()):
+        if len(values) < policy.min_variant_tasks:
+            continue
+        mean, lo, _ = paired_bootstrap_bounds(
+            values,
+            policy.confidence,
+            resamples=policy.bootstrap_resamples,
+            seed=policy.bootstrap_seed,
+        )
+        if lo > policy.max_variant_excess:
+            out.append(
+                (
+                    "fail",
+                    f"variant {variant}: excess regression {mean:+.1%} over {len(values)} tasks, "
+                    f"lower bound {lo:+.1%} > {policy.max_variant_excess:.0%}",
+                )
+            )
+    return out
+
+
+def relative_gates(
+    policy: RiskBasedPolicy, evidence: RiskEvidence, *, require_paired: bool = True
+) -> list[Gate | None]:
+    """The asset-versus-baseline gates (everything except the absolute floors). Shared by the
+    production verdict and the operating-characteristic study so both run the same code."""
+    if isinstance(policy, PairedPolicy):
+        return [
+            excess_regression_gate(policy, evidence),
+            paired_noninferiority_gate(policy, evidence) if require_paired else None,
+            *variant_excess_gates(policy, evidence),
+        ]
+    return [
+        regression_gate(policy, evidence),
+        noninferiority_gate(policy, evidence) if require_paired else None,
+        *variant_gates(policy, evidence),
+    ]
+
+
 def decide_verdict_v2(
     policy: RiskBasedPolicy,
     suites: Suites,
@@ -175,11 +265,7 @@ def decide_verdict_v2(
             f"< {policy.min_success_lower_bound:.0%}"
         )
 
-    for gate in (
-        regression_gate(policy, evidence),
-        noninferiority_gate(policy, evidence) if require_paired else None,
-        *variant_gates(policy, evidence),
-    ):
+    for gate in relative_gates(policy, evidence, require_paired=require_paired):
         if gate is None:
             continue
         status, text = gate
@@ -208,7 +294,8 @@ def decide(
     evidence: RiskEvidence,
     treatment: Arm = Arm.CAPABILITY,
 ) -> tuple[Verdict, list[str]]:
-    """Dispatch on the policy kind. v1 policies ignore the risk evidence entirely."""
+    """Dispatch on the policy kind (`PairedPolicy` is a `RiskBasedPolicy` whose relative gates are
+    swapped in `relative_gates`). v1 policies ignore the risk evidence entirely."""
     if isinstance(policy, RiskBasedPolicy):
         return decide_verdict_v2(
             policy,

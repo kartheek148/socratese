@@ -20,21 +20,24 @@ from experience_engine.domain.evaluation import (
     Verdict,
     default_policies,
     default_policies_v2,
+    default_policies_v3,
 )
 from experience_engine.domain.stats import wilson_interval
 
 Suites = Mapping[str, Mapping[str, ArmMetrics]]
 
 
-POLICY_SETS = ("default", "risk-v2")
+POLICY_SETS = ("default", "risk-v2", "paired-v3")
 
 
 def builtin_policies(policy_set: str = "default") -> dict[str, PromotionPolicy]:
-    """Built-in policies by set name: `default` (count-based) or `risk-v2` (candidate)."""
+    """Built-in policies by set name: `default` (count-based), `risk-v2` or `paired-v3`."""
     if policy_set == "default":
         return default_policies()
     if policy_set == "risk-v2":
         return dict(default_policies_v2())
+    if policy_set == "paired-v3":
+        return dict(default_policies_v3())
     raise ValueError(f"unknown policy set {policy_set!r}; choose from {POLICY_SETS}")
 
 

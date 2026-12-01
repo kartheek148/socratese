@@ -11,7 +11,7 @@ import random
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 
-from experience_engine.domain.evaluation import RiskEvidence, Suite, TaskResult
+from experience_engine.domain.evaluation import ExcessEvidence, RiskEvidence, Suite, TaskResult
 
 SCORED = (Suite.SOURCE_REPLAY, Suite.HELD_OUT, Suite.TRANSFER)
 COMPARED = (Suite.HELD_OUT, Suite.TRANSFER)
@@ -113,8 +113,67 @@ def paired_bootstrap_bounds(
     return (mean, lo, hi)
 
 
-def build_risk_evidence(rows: Iterable[TaskResult], treatment_arm: str) -> RiskEvidence:
-    """Pair the treatment with the baseline run of the same (suite, task, repetition)."""
+def build_excess_evidence(rows: Iterable[TaskResult], treatment_arm: str) -> ExcessEvidence:
+    """Replicate-calibrated harm per paired task (held-out + transfer); see `ExcessEvidence`.
+
+    The baseline's lowest-seed draw only selects; the remaining baseline draws are the comparator,
+    so an asset identical to the baseline has expected excess 0 (no regression to the mean)."""
+    base: dict[tuple[str, str], dict[int, str]] = defaultdict(dict)
+    treat: dict[tuple[str, str], dict[int, str]] = defaultdict(dict)
+    variants: dict[tuple[str, str], str] = {}
+    for r in rows:
+        if r.suite not in COMPARED:
+            continue
+        key = (r.suite.value, r.task_id)
+        if r.arm.value == "A_BASELINE":
+            base[key][r.seed] = r.status
+        elif r.arm.value == treatment_arm:
+            treat[key][r.seed] = r.status
+            variants[key] = r.variant
+
+    excess: list[float] = []
+    by_variant: dict[str, list[float]] = defaultdict(list)
+    selected = dropped = unreplicated = 0
+    min_draws: int | None = None
+    for key in sorted(base.keys() | treat.keys()):
+        draws = [st for _, st in sorted(base.get(key, {}).items())]
+        min_draws = len(draws) if min_draws is None else min(min_draws, len(draws))
+        asset = [st for st in treat.get(key, {}).values() if st != UNKNOWN]
+        if len(draws) < 2:
+            unreplicated += 1
+            continue
+        if draws[0] == UNKNOWN or not asset:
+            dropped += 1
+            continue
+        if draws[0] != VERIFIED:
+            e = 0.0
+        else:
+            comparator = [st for st in draws[1:] if st != UNKNOWN]
+            if not comparator:
+                dropped += 1
+                continue
+            selected += 1
+            e = sum(st != VERIFIED for st in asset) / len(asset) - sum(
+                st != VERIFIED for st in comparator
+            ) / len(comparator)
+        excess.append(e)
+        by_variant[variants.get(key, "")].append(e)
+    return ExcessEvidence(
+        excess=excess,
+        n_selected=selected,
+        n_dropped=dropped,
+        n_unreplicated=unreplicated,
+        min_baseline_draws=min_draws or 0,
+        variant_excess={k: v for k, v in sorted(by_variant.items())},
+    )
+
+
+def build_risk_evidence(
+    rows: Iterable[TaskResult], treatment_arm: str, *, with_excess: bool = False
+) -> RiskEvidence:
+    """Pair the treatment with the baseline run of the same (suite, task, repetition).
+    `with_excess` adds the replicate-calibrated evidence that `PairedPolicy` needs."""
+    rows = list(rows)
     base: dict[tuple[str, str, int], TaskResult] = {}
     treat: dict[tuple[str, str, int], TaskResult] = {}
     terminations: dict[str, int] = defaultdict(int)
@@ -174,4 +233,5 @@ def build_risk_evidence(rows: Iterable[TaskResult], treatment_arm: str) -> RiskE
         source_tasks=source_tasks,
         source_mass=source_mass,
         termination_counts=dict(sorted(terminations.items())),
+        excess=build_excess_evidence(rows, treatment_arm) if with_excess else None,
     )
