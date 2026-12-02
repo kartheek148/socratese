@@ -22,7 +22,8 @@ class _Frozen(BaseModel):
 class Arm(StrEnum):
     A = "A"  # frozen Aviator, first draw
     A_PRIME = "A_PRIME"  # the same frozen Aviator, independent second draw (noise control)
-    B = "B"  # frozen Aviator plus validated procedural experience (not built yet)
+    B = "B"  # frozen Aviator plus an APPROVED (or, in validation, candidate) experience
+    N = "N"  # counterfactual for B: same mechanism class, no learned procedure
 
 
 class UsageSource(StrEnum):
@@ -57,6 +58,14 @@ class CaRunRecord(_Frozen):
     answer_sha256: str | None = None
     thread_id: str
     caller: str
+    # CA-M2-EXP (absent on baseline records)
+    candidate_id: str | None = None  # experience id under test (arms B and N)
+    bundle_hash: str | None = None
+    applied_experience_ids: list[str] = Field(default_factory=list)
+    guidance_tokens: int | None = Field(default=None, ge=0)
+    retry_of: str | None = None  # run id of the recorded first call a retry policy replays
+    retried: bool = False
+    first_call_tokens_in: int | None = Field(default=None, ge=0)
 
     @property
     def verified(self) -> bool | None:

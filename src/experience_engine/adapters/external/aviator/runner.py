@@ -138,7 +138,7 @@ def make_jobs(
     return jobs
 
 
-def _where(q: PilotQuestion) -> list[dict[str, str]]:
+def where_of(q: PilotQuestion) -> list[dict[str, str]]:
     ws = workspace_id(q.card.workspace)
     if q.documents_in_scope:
         return [{"documentID": document_id(q.card.workspace, s)} for s in q.documents_in_scope]
@@ -176,7 +176,7 @@ def run_pilot(
         q = job.question
         return job, client.chat(
             q.text,
-            _where(q),
+            where_of(q),
             thread_id=job.thread_id,
             caller=job.caller,
             stems_by_doc_id=stems_by_doc_id,

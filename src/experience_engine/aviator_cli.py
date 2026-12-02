@@ -465,6 +465,7 @@ def _pilot(args: argparse.Namespace) -> int:
         resolve_scope,
         run_pilot,
         sample,
+        split_of,
     )
     from experience_engine.domain.ca_exp import Arm, config_hash
 
@@ -475,6 +476,23 @@ def _pilot(args: argparse.Namespace) -> int:
         per_family_synthetic=args.per_family,
         seed=args.seed,
     )
+    if args.extra_per_family:
+        base_ids = {q.question_id for q in questions}
+        extra = sample(
+            resolve_scope(load_questions(private, load_storyboards(root)), corpus),
+            per_family_synthetic=args.extra_per_family,
+            seed=args.seed,
+        )
+        skip = tuple(args.extra_exclude or ())
+        questions += [
+            q
+            for q in extra
+            if q.question_id not in base_ids
+            and q.card.source == CardSource.SYNTHETIC
+            and (not args.extra_splits or split_of(q.card) in args.extra_splits)
+            and not any(w in q.card.workspace for w in skip)
+        ]
+        questions = sorted(questions, key=lambda q: q.question_id)
     if args.limit:
         questions = questions[: args.limit]
     cfg = config_hash(config_fingerprint(args.image_id or _image_id("ca-aviator"), FROZEN_SETTINGS))
@@ -709,6 +727,9 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--seed", type=int, default=20261203)
             s.add_argument("--limit", type=int, default=0)
             s.add_argument("--image-id", default=None)
+            s.add_argument("--extra-per-family", type=int, default=0)
+            s.add_argument("--extra-exclude", action="append", default=None)
+            s.add_argument("--extra-splits", action="append", default=None)
         if name == "reverify":
             s.add_argument("--prefix", required=True)
         if name == "spotcheck":
@@ -733,6 +754,9 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--workers", type=int, default=4)
             s.add_argument("--limit", type=int, default=0)
             s.add_argument("--summary", default=None)
+    from experience_engine.aviator_exp import add_parsers
+
+    add_parsers(sub)
     args = p.parse_args(argv)
     return int(args.func(args))
 
