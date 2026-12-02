@@ -6,6 +6,11 @@
   ee-aviator review      --squizy DIR --private DIR        write the human review sheet
   ee-aviator generate    --squizy DIR --private DIR [--scale 1.0]   synthetic questions + manifest
   ee-aviator reground    --squizy DIR --private DIR        re-apply anchoring/grounding (no model)
+  ee-aviator ingest      --base-url URL [--workspace NAME ...] [--all]   load documents into Aviator
+  ee-aviator pilot       --base-url URL --prefix P [--per-family N]      baseline arms A and A'
+  ee-aviator spotcheck   --prefix P [--n 80]                            LLM judge vs verifier
+  ee-aviator reverify    --prefix P                                      recompute verdicts
+  ee-aviator report      --records FILE [--token-cap N] [--out FILE]     summary + go/stop gate
 
 Question text, reference answers and card facts are the FINAL TEST set: written only under
 `--private` (default ~/.ee-private/aviator), never into the repository. Only aggregate counts and
@@ -149,7 +154,66 @@ def _reground(args: argparse.Namespace) -> int:
             }
         )
     path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in out))
-    print(f"re-grounded {len(out)} cards")
+    synthetic = private / "synthetic.jsonl"
+    n_syn = 0
+    if synthetic.exists():
+        srows = [json.loads(x) for x in synthetic.read_text().splitlines() if x.strip()]
+        for row in srows:
+            card, _g = ground_card(
+                FactCard.model_validate(row["card"]),
+                corpus,
+                [row["documents"][0]],
+                list(row["documents"][1:]),
+            )
+            row["card"] = card.model_dump(mode="json")
+            row["usable"] = card.review != ReviewState.FLAGGED
+            n_syn += 1
+        synthetic.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in srows))
+    print(f"re-grounded {len(out)} cards and {n_syn} synthetic cards")
+    return 0
+
+
+def _reverify(args: argparse.Namespace) -> int:
+    """Recompute verdicts from stored answers and citations (the verdict is a pure function)."""
+    from experience_engine.adapters.external.aviator.runner import load_questions
+    from experience_engine.bench.rag_verifier import verify
+    from experience_engine.domain.ca_exp import CaRunRecord
+    from experience_engine.domain.rag import RagResponse
+
+    root, private = Path(args.squizy), _private(args)
+    questions = {q.question_id: q for q in load_questions(private, load_storyboards(root))}
+    answers = {
+        r["run_id"]: r["answer"]
+        for r in map(json.loads, (private / f"{args.prefix}-raw.jsonl").read_text().splitlines())
+    }
+    path = private / f"{args.prefix}-records.jsonl"
+    recs = [CaRunRecord.model_validate_json(x) for x in path.read_text().splitlines() if x.strip()]
+    out, changed = [], 0
+    for r in recs:
+        card = questions[r.question_id].card
+        v = verify(
+            card,
+            RagResponse(
+                result=answers.get(r.run_id),
+                cited_documents=r.cited_documents,
+                http_status=r.http_status,
+                latency_ms=r.latency_ms,
+            ),
+        )
+        new = r.model_copy(
+            update={
+                "status": v.status,
+                "termination": v.termination.value,
+                "coverage": v.coverage,
+                "card_hash": card.card_hash(),
+                "verifier_version": v.verifier_version,
+            }
+        )
+        changed += new.status != r.status
+        out.append(new)
+    path.with_suffix(".prev.jsonl").write_text(path.read_text())
+    path.write_text("".join(x.model_dump_json() + "\n" for x in out))
+    print(f"re-verified {len(out)} records; {changed} verdicts changed")
     return 0
 
 
@@ -325,6 +389,205 @@ def _generate(args: argparse.Namespace) -> int:
     return 1 if violations else 0
 
 
+FROZEN_SETTINGS: dict[str, object] = {
+    "provider": "google_genai",
+    "model": "gemini-3.5-flash-lite",
+    "temperature": 0.0,
+    "embeddings": "text-multilingual-embedding-002",
+    "rag_default_limit": 20,
+    "planner": True,
+    "aviator_commit": "0bacebd9",
+}
+DEFAULT_SKIP = ("Aviator Demo data - NTSB-Medium Dataset",)
+
+
+def _image_id(container: str) -> str:
+    import subprocess
+
+    out = subprocess.run(
+        ["docker", "inspect", "-f", "{{.Image}}", container], capture_output=True, text=True
+    )
+    return out.stdout.strip() or "unknown"
+
+
+def _stems_by_doc_id(corpus: Any) -> dict[str, str]:
+    from experience_engine.adapters.external.aviator.client import document_id
+
+    return {document_id(w, stem): stem for w, docs in corpus.texts.items() for stem in docs}
+
+
+def _ingest(args: argparse.Namespace) -> int:
+    import time
+
+    from experience_engine.adapters.external.aviator.client import (
+        AviatorClient,
+        UsageReader,
+        document_id,
+        workspace_id,
+    )
+
+    corpus = load_squizy_corpus(Path(args.squizy))
+    names = args.workspace or [w for w in corpus.workspaces() if args.all or w not in DEFAULT_SKIP]
+    client, usage = AviatorClient(args.base_url, timeout=120), UsageReader(args.db_container)
+    present = usage.chunk_documents()
+    jobs = [
+        (workspace_id(w), document_id(w, stem), text)
+        for w in names
+        for stem, text in sorted(corpus.texts[w].items())
+        if present.get(workspace_id(w), 0) == 0 or args.force
+    ]
+    print(f"{len(names)} workspaces, {len(jobs)} documents to send")
+    with ThreadPoolExecutor(args.workers) as pool:
+        codes = list(pool.map(lambda j: client.ingest(*j), jobs))
+    bad = [c for c in codes if c != 202]
+    print(f"sent {len(codes)} documents, {len(bad)} not accepted")
+    expected = {workspace_id(w): len(corpus.texts[w]) for w in names}
+    deadline = time.monotonic() + args.wait
+    while time.monotonic() < deadline:
+        have = usage.chunk_documents()
+        missing = {k: v - have.get(k, 0) for k, v in expected.items() if have.get(k, 0) < v}
+        print(f"embedded documents missing: {sum(missing.values())}")
+        if not missing:
+            return 0
+        time.sleep(15)
+    return 1 if bad or missing else 0
+
+
+def _pilot(args: argparse.Namespace) -> int:
+    from experience_engine.adapters.external.aviator.client import (
+        AviatorClient,
+        UsageReader,
+        config_fingerprint,
+    )
+    from experience_engine.adapters.external.aviator.runner import (
+        load_questions,
+        make_jobs,
+        resolve_scope,
+        run_pilot,
+        sample,
+    )
+    from experience_engine.domain.ca_exp import Arm, config_hash
+
+    root, private = Path(args.squizy), _private(args)
+    corpus = load_squizy_corpus(root)
+    questions = sample(
+        resolve_scope(load_questions(private, load_storyboards(root)), corpus),
+        per_family_synthetic=args.per_family,
+        seed=args.seed,
+    )
+    if args.limit:
+        questions = questions[: args.limit]
+    cfg = config_hash(config_fingerprint(args.image_id or _image_id("ca-aviator"), FROZEN_SETTINGS))
+    jobs = make_jobs(questions, [Arm.A, Arm.A_PRIME], cfg, args.prefix)
+    print(f"{len(questions)} questions, {len(jobs)} runs, config {cfg[:12]}")
+    recs = run_pilot(
+        AviatorClient(args.base_url),
+        UsageReader(args.db_container),
+        jobs,
+        stems_by_doc_id=_stems_by_doc_id(corpus),
+        cfg_hash=cfg,
+        records_path=private / f"{args.prefix}-records.jsonl",
+        raw_path=private / f"{args.prefix}-raw.jsonl",
+        workers=args.workers,
+        on_batch=lambda done, total: print(f"  {done}/{total} runs"),
+    )
+    print(f"{len(recs)} records in {private / (args.prefix + '-records.jsonl')}")
+    return 0
+
+
+def _report(args: argparse.Namespace) -> int:
+    from experience_engine.domain.ca_exp import CaRunRecord
+    from experience_engine.evaluation.rag_pilot import evaluate_gate, render, summarize
+
+    recs = [
+        CaRunRecord.model_validate_json(x)
+        for x in Path(args.records).read_text().splitlines()
+        if x.strip()
+    ]
+    if args.family:
+        recs = [r for r in recs if r.family in args.family]
+    if args.source:
+        recs = [r for r in recs if r.source == args.source]
+    s = summarize(recs)
+    gate = evaluate_gate(
+        s,
+        planned_runs=args.planned_runs,
+        token_cap=args.token_cap,
+        spot_check_agreement=args.spot_check,
+        sentinel_test_passed=args.sentinel_passed,
+    )
+    text = render(s, gate)
+    print(text)
+    if args.out:
+        Path(args.out).write_text(text)
+    return 0
+
+
+def _spotcheck(args: argparse.Namespace) -> int:
+    import random
+
+    from experience_engine.adapters.external.aviator.judge import JUDGE_VERSION, judge
+    from experience_engine.adapters.external.aviator.runner import load_questions
+    from experience_engine.domain.ca_exp import CaRunRecord
+    from experience_engine.eval_cli import _build_llm
+
+    root, private = Path(args.squizy), _private(args)
+    questions = {q.question_id: q for q in load_questions(private, load_storyboards(root))}
+    answers = {
+        r["run_id"]: r["answer"]
+        for r in map(json.loads, (private / f"{args.prefix}-raw.jsonl").read_text().splitlines())
+    }
+    recs = [
+        CaRunRecord.model_validate_json(x)
+        for x in (private / f"{args.prefix}-records.jsonl").read_text().splitlines()
+    ]
+    recs = [r for r in recs if r.status != "UNKNOWN" and r.run_id in answers]
+    rng = random.Random(args.seed)
+    by_status: dict[str, list[CaRunRecord]] = {}
+    for r in sorted(recs, key=lambda r: r.run_id):
+        by_status.setdefault("ok" if r.status == "VERIFIED_SUCCESS" else "not_ok", []).append(r)
+    chosen = []
+    for group in by_status.values():
+        rng.shuffle(group)
+        chosen += group[: args.n // 2]
+    llm, _d, model = _build_llm("vertex", 0)
+
+    def work(r: CaRunRecord) -> tuple[CaRunRecord, bool | None]:
+        q = questions[r.question_id]
+        return r, judge(llm, model, q.card, q.text, answers[r.run_id] or "")
+
+    with ThreadPoolExecutor(args.workers) as pool:
+        out = list(pool.map(work, chosen))
+    scored = [(r, j) for r, j in out if j is not None]
+    agree = [(r.status == "VERIFIED_SUCCESS") == j for r, j in scored]
+    disagreements = [
+        {"run_id": r.run_id, "family": r.family, "verifier": r.status, "judge_correct": j}
+        for r, j in scored
+        if (r.status == "VERIFIED_SUCCESS") != j
+    ]
+    (private / f"{args.prefix}-spotcheck.json").write_text(json.dumps(disagreements, indent=1))
+    summary = {
+        "judge_version": JUDGE_VERSION,
+        "sampled": len(chosen),
+        "judged": len(scored),
+        "agreement": sum(agree) / max(1, len(agree)),
+        "disagreements": len(disagreements),
+        "by_family": {
+            f: {
+                "n": sum(1 for r, _ in scored if r.family == f),
+                "agree": sum(
+                    1 for r, j in scored if r.family == f and (r.status == "VERIFIED_SUCCESS") == j
+                ),
+            }
+            for f in sorted({r.family for r, _ in scored})
+        },
+    }
+    print(json.dumps(summary, indent=1))
+    if args.summary:
+        Path(args.summary).write_text(json.dumps(summary, indent=1) + "\n")
+    return 0
+
+
 def _references(root: Path) -> dict[str, str]:
     return {i.question_id: i.reference for i in load_storyboards(root)}
 
@@ -411,6 +674,11 @@ def main(argv: list[str] | None = None) -> int:
         ("review", _review),
         ("reground", _reground),
         ("generate", _generate),
+        ("ingest", _ingest),
+        ("pilot", _pilot),
+        ("report", _report),
+        ("spotcheck", _spotcheck),
+        ("reverify", _reverify),
     ):
         s = sub.add_parser(name)
         s.add_argument("--squizy", default="/home/kartheek/squizy/squizy")
@@ -424,6 +692,40 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--max-rounds", type=int, default=12)
             s.add_argument("--seed", type=int, default=20261202)
             s.add_argument("--summary", default=None)
+        if name in {"ingest", "pilot"}:
+            s.add_argument("--base-url", default="http://127.0.0.1:33000")
+            s.add_argument("--db-container", default="ca-db")
+            s.add_argument("--workers", type=int, default=4)
+        if name == "ingest":
+            s.add_argument("--workspace", action="append", default=None)
+            s.add_argument(
+                "--all", action="store_true", help="include the 865-document NTSB-Medium"
+            )
+            s.add_argument("--force", action="store_true")
+            s.add_argument("--wait", type=int, default=900)
+        if name == "pilot":
+            s.add_argument("--prefix", required=True)
+            s.add_argument("--per-family", type=int, default=20)
+            s.add_argument("--seed", type=int, default=20261203)
+            s.add_argument("--limit", type=int, default=0)
+            s.add_argument("--image-id", default=None)
+        if name == "reverify":
+            s.add_argument("--prefix", required=True)
+        if name == "spotcheck":
+            s.add_argument("--prefix", required=True)
+            s.add_argument("--n", type=int, default=80)
+            s.add_argument("--seed", type=int, default=20261204)
+            s.add_argument("--workers", type=int, default=6)
+            s.add_argument("--summary", default=None)
+        if name == "report":
+            s.add_argument("--records", required=True)
+            s.add_argument("--out", default=None)
+            s.add_argument("--family", action="append", default=None)
+            s.add_argument("--source", default=None)
+            s.add_argument("--planned-runs", type=int, default=4500)
+            s.add_argument("--token-cap", type=int, default=None)
+            s.add_argument("--spot-check", type=float, default=None)
+            s.add_argument("--sentinel-passed", action="store_true")
         if name == "selftest":
             s.add_argument("--summary", default=None)
         if name == "draft-cards":

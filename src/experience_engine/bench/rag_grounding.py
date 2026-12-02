@@ -86,7 +86,16 @@ def ground_card(
                 ungrounded,
                 [f"fact(s) {ungrounded} not found in any in-scope document"],
             )
-        update: dict[str, object] = {"evidence_docs": evidence}
+        support_scope = corpus.stems(workspaces, card.scope_documents or None)
+        support = sorted(
+            {
+                d
+                for fact in card.required_facts
+                if fact.kind != FactKind.POLARITY
+                for d in _locate(corpus, workspaces, support_scope, fact)
+            }
+        )
+        update: dict[str, object] = {"evidence_docs": evidence, "support_docs": support}
         if not g.ok:
             update |= {"review": ReviewState.FLAGGED, "notes": [*notes, *g.issues]}
         return card.model_copy(update=update), g

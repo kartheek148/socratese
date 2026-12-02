@@ -91,6 +91,8 @@ class FactCard(_Frozen):
     coverage_required: float = Field(default=1.0, gt=0, le=1)
     forbidden: list[str] = Field(default_factory=list, max_length=20)
     evidence_docs: list[str] = Field(default_factory=list)  # document stems that support the facts
+    # every in-scope document that contains a required fact: citing any of them is valid support
+    support_docs: list[str] = Field(default_factory=list)
     source: CardSource
     split: Split | None = None
     review: ReviewState = ReviewState.AUTO

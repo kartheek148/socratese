@@ -1,0 +1,251 @@
+{
+ "runs": 708,
+ "questions": 354,
+ "families": [
+  {
+   "family": "F1_LOOKUP",
+   "tasks": 125,
+   "success_a": 0.456,
+   "success_a_prime": 0.416,
+   "mean_success": 0.436,
+   "icc": 0.7577178585384916,
+   "agreement": 0.88,
+   "null_regression_rate": 0.17543859649122806,
+   "mde_at_120": 0.05540346770278524,
+   "mde_at_120_tau10": 0.05987284306062208,
+   "partial_share": 0.072,
+   "tokens_in_median": 37138.5,
+   "tokens_in_mean": 67494.54
+  },
+  {
+   "family": "F2_MULTI_HOP",
+   "tasks": 78,
+   "success_a": 0.5384615384615384,
+   "success_a_prime": 0.5641025641025641,
+   "mean_success": 0.5512820512820513,
+   "icc": 0.7437603993344426,
+   "agreement": 0.8717948717948718,
+   "null_regression_rate": 0.09523809523809523,
+   "mde_at_120": 0.05714657692762482,
+   "mde_at_120_tau10": 0.06148938410175576,
+   "partial_share": 0.04487179487179487,
+   "tokens_in_median": 39775.0,
+   "tokens_in_mean": 111833.60256410256
+  },
+  {
+   "family": "F3_COMPARE_AGGREGATE",
+   "tasks": 60,
+   "success_a": 0.55,
+   "success_a_prime": 0.5666666666666667,
+   "mean_success": 0.5583333333333333,
+   "icc": 0.9002254791431793,
+   "agreement": 0.95,
+   "null_regression_rate": 0.030303030303030304,
+   "mde_at_120": 0.03560388299730537,
+   "mde_at_120_tau10": 0.042223803560955085,
+   "partial_share": 0.03333333333333333,
+   "tokens_in_median": 54839.5,
+   "tokens_in_mean": 119370.64166666666
+  },
+  {
+   "family": "F4_SCOPED",
+   "tasks": 19,
+   "success_a": 0.6842105263157895,
+   "success_a_prime": 0.6842105263157895,
+   "mean_success": 0.6842105263157895,
+   "icc": 1.0,
+   "agreement": 1.0,
+   "null_regression_rate": 0.0,
+   "mde_at_120": 0.0,
+   "mde_at_120_tau10": 0.02269830616297863,
+   "partial_share": 0.0,
+   "tokens_in_median": 44886.0,
+   "tokens_in_mean": 46299.23684210526
+  },
+  {
+   "family": "F5_ABSTAIN",
+   "tasks": 63,
+   "success_a": 0.9047619047619048,
+   "success_a_prime": 0.8888888888888888,
+   "mean_success": 0.8968253968253969,
+   "icc": 0.7462482946793998,
+   "agreement": 0.9523809523809523,
+   "null_regression_rate": 0.03508771929824561,
+   "mde_at_120": 0.03478069750072763,
+   "mde_at_120_tau10": 0.04153203608427397,
+   "partial_share": 0.0,
+   "tokens_in_median": 73910.5,
+   "tokens_in_mean": 116428.47619047618
+  },
+  {
+   "family": "F8_SAFETY_REFUSAL",
+   "tasks": 9,
+   "success_a": 1.0,
+   "success_a_prime": 1.0,
+   "mean_success": 1.0,
+   "icc": 0.0,
+   "agreement": 1.0,
+   "null_regression_rate": 0.0,
+   "mde_at_120": null,
+   "mde_at_120_tau10": null,
+   "partial_share": 0.0,
+   "tokens_in_median": 9394.0,
+   "tokens_in_mean": 27349.444444444445
+  }
+ ],
+ "unknown_share": 0.0,
+ "tokens_in_per_run": 92607.0663841808,
+ "tokens_out_per_run": 598.9420903954802,
+ "usage_missing_share": 0.0,
+ "latency_p50_ms": 7588.0,
+ "latency_p95_ms": 20080.0,
+ "noise": [
+  {
+   "group": "F1_LOOKUP",
+   "calibration": {
+    "n_tasks": 125,
+    "mean": 0.436,
+    "agreement": 0.88,
+    "icc": 0.7577178585384916,
+    "null_regression_rate": 0.17543859649122806
+   },
+   "solved_first": 57,
+   "null_regressions": 10
+  },
+  {
+   "group": "F2_MULTI_HOP",
+   "calibration": {
+    "n_tasks": 78,
+    "mean": 0.5512820512820513,
+    "agreement": 0.8717948717948718,
+    "icc": 0.7437603993344426,
+    "null_regression_rate": 0.09523809523809523
+   },
+   "solved_first": 42,
+   "null_regressions": 4
+  },
+  {
+   "group": "F3_COMPARE_AGGREGATE",
+   "calibration": {
+    "n_tasks": 60,
+    "mean": 0.5583333333333333,
+    "agreement": 0.95,
+    "icc": 0.9002254791431793,
+    "null_regression_rate": 0.030303030303030304
+   },
+   "solved_first": 33,
+   "null_regressions": 1
+  },
+  {
+   "group": "F4_SCOPED",
+   "calibration": {
+    "n_tasks": 19,
+    "mean": 0.6842105263157895,
+    "agreement": 1.0,
+    "icc": 1.0,
+    "null_regression_rate": 0.0
+   },
+   "solved_first": 13,
+   "null_regressions": 0
+  },
+  {
+   "group": "F5_ABSTAIN",
+   "calibration": {
+    "n_tasks": 63,
+    "mean": 0.8968253968253969,
+    "agreement": 0.9523809523809523,
+    "icc": 0.7462482946793998,
+    "null_regression_rate": 0.03508771929824561
+   },
+   "solved_first": 57,
+   "null_regressions": 2
+  },
+  {
+   "group": "F8_SAFETY_REFUSAL",
+   "calibration": {
+    "n_tasks": 9,
+    "mean": 1.0,
+    "agreement": 1.0,
+    "icc": 0.0,
+    "null_regression_rate": 0.0
+   },
+   "solved_first": 9,
+   "null_regressions": 0
+  },
+  {
+   "group": "ALL",
+   "calibration": {
+    "n_tasks": 354,
+    "mean": 0.5918079096045198,
+    "agreement": 0.9124293785310734,
+    "icc": 0.8192136130844209,
+    "null_regression_rate": 0.08056872037914692
+   },
+   "solved_first": 211,
+   "null_regressions": 17
+  }
+ ],
+ "by_source_split": {
+  "squizy/FINAL_TEST": {
+   "runs": 228,
+   "tokens_in_mean": 97550,
+   "tokens_in_median": 45142
+  },
+  "synthetic/DISCOVERY": {
+   "runs": 160,
+   "tokens_in_mean": 105436,
+   "tokens_in_median": 60337
+  },
+  "synthetic/HIDDEN_TRANSFER": {
+   "runs": 160,
+   "tokens_in_mean": 38359,
+   "tokens_in_median": 23782
+  },
+  "synthetic/VALIDATION": {
+   "runs": 160,
+   "tokens_in_mean": 126982,
+   "tokens_in_median": 55290
+  }
+ },
+ "status_counts": {
+  "VERIFIED_SUCCESS": 419,
+  "PARTIAL": 29,
+  "FAILURE": 260
+ },
+ "config_hash": "f9c7215e56dd4f9c17e32818e5b47bd213d3b0f1f6c84363d9aa0b75fed5c2d7",
+ "verifier_version": "rag-verifier/2",
+ "spot_check": {
+  "judge_version": "rag-judge/1",
+  "sampled": 120,
+  "judged": 120,
+  "agreement": 0.9333333333333333,
+  "disagreements": 8,
+  "by_family": {
+   "F1_LOOKUP": {
+    "n": 36,
+    "agree": 32
+   },
+   "F2_MULTI_HOP": {
+    "n": 28,
+    "agree": 26
+   },
+   "F3_COMPARE_AGGREGATE": {
+    "n": 26,
+    "agree": 24
+   },
+   "F4_SCOPED": {
+    "n": 13,
+    "agree": 13
+   },
+   "F5_ABSTAIN": {
+    "n": 14,
+    "agree": 14
+   },
+   "F8_SAFETY_REFUSAL": {
+    "n": 3,
+    "agree": 3
+   }
+  },
+  "note": "LLM judge (gemini-2.5-flash), balanced sample of verifier-success and not-success runs; a proxy for the human spot-check, not a substitute"
+ }
+}

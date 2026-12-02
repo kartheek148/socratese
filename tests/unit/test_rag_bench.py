@@ -102,6 +102,19 @@ def test_a_grounded_answer_card_gets_its_minimal_evidence_documents() -> None:
     assert single.evidence_docs == ["Resume"]
 
 
+def test_support_docs_list_every_in_scope_document_containing_a_fact() -> None:
+    corpus = Corpus(
+        texts={"WS": {"A": "The phone is 555-1234.", "B": "Call 555-1234 now.", "C": "x"}}
+    )
+    card = answer_card(Fact(id="p", kind=FactKind.PHRASE, value="555-1234"))
+    grounded, _ = ground_card(card, corpus, ["WS"])
+    assert len(grounded.evidence_docs) == 1 and grounded.support_docs == ["A", "B"]
+    scoped, _ = ground_card(
+        card.model_copy(update={"scope_documents": ["B"]}), corpus, ["WS"], ["B"]
+    )
+    assert scoped.support_docs == ["B"]
+
+
 def test_an_ungrounded_fact_flags_the_card_and_is_never_dropped() -> None:
     c = answer_card(ph("Springfield", "a"), ph("Chicago", "b"))
     flagged, g = ground_card(c, mini_corpus(), ["WS"])
