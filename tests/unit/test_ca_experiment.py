@@ -530,8 +530,18 @@ def test_runs_are_idempotent_and_the_budget_stops_the_experiment(tmp_path: Path)
     tight, tight_meter = make_runner(
         tmp_path / "x" if (tmp_path / "x").mkdir() is None else tmp_path, fake, cap=1000
     )
-    tight_meter.charge("earlier", 999, 1)
+    tight_meter.charge("earlier", 999, 1)  # also: the reserve is the planning cost per run
     with pytest.raises(BudgetExceeded):
         tight.run([job(Arm.B, plan, rep=1)])
     assert len(fake.calls) == 1
     assert BudgetMeter(1000, tmp_path / "x" / "ledger.json").spent == 999  # persisted
+
+
+def test_the_reserve_assumes_heavy_runs_so_a_batch_cannot_overshoot_the_cap(tmp_path: Path) -> None:
+    from experience_engine.adapters.external.aviator.experience_adapter import RESERVE_PER_RUN
+
+    meter = BudgetMeter(1_000_000, tmp_path / "l.json")
+    meter.charge("x", 500_000, 5)
+    meter.check(reserve=2 * RESERVE_PER_RUN)  # 900k planned: allowed
+    with pytest.raises(BudgetExceeded):
+        meter.check(reserve=3 * RESERVE_PER_RUN)  # 1.1M planned: refused before any run starts

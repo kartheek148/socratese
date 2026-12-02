@@ -34,6 +34,9 @@ from experience_engine.domain.ca_exp import Arm, CaRunRecord, UsageSource, run_i
 from experience_engine.domain.ca_experience import QuestionFeatures
 from experience_engine.memory.rag_experience import Plan, estimate_tokens, retry_text
 
+# worst-case planning cost of one run: guidance runs on large workspaces averaged ~190k tokens
+RESERVE_PER_RUN = 200_000
+
 
 class BudgetExceeded(Exception):
     pass
@@ -126,7 +129,7 @@ class ExperimentRunner:
         todo = [j for j in jobs if ids[id(j)] not in done]
         for start in range(0, len(todo), self._batch):
             part = todo[start : start + self._batch]
-            self._meter.check(reserve=len(part) * 150_000 // 3)
+            self._meter.check(reserve=len(part) * RESERVE_PER_RUN)
             with ThreadPoolExecutor(self._workers) as pool:
                 results = list(pool.map(self._ask, part, [ids[id(j)] for j in part]))
             prefix = f"{self._prefix}-"
