@@ -1,0 +1,43 @@
+# Untracked override for the Experience Engine benchmark (project name: ca).
+# Publishes only what the harness needs, on private ports (avoids the dev defaults and the Windows
+# reserved port ranges), and starts only db, rabbitmq, aviator and one worker.
+services:
+  db:
+    container_name: ca-db
+    ports: !override
+      - "127.0.0.1:35432:5432"
+  rabbitmq:
+    container_name: ca-rabbitmq
+    ports: !override
+      - "127.0.0.1:35672:5672"
+      - "127.0.0.1:35673:15672"
+  aviator:
+    container_name: ca-aviator
+    image: aviator_adt-aviator:latest
+    pull_policy: never
+    build: !reset null
+    env_file: !override
+      - ca.env
+    ports: !override
+      - "127.0.0.1:33000:3000"
+  aviator-worker:
+    container_name: ca-aviator-worker
+    image: aviator_adt-aviator-worker:latest
+    pull_policy: never
+    build: !reset null
+    env_file: !override
+      - ca.env
+    environment:
+      CELERY_WORKER_CONCURRENCY: "8"
+  aviator-summary-worker:
+    profiles: ["off"]
+  aviator-mcp-server:
+    profiles: ["off"]
+  schema-migration:
+    volumes:
+      - ./src:/aviator_adt/src
+    image: aviator_adt-aviator:latest
+    pull_policy: never
+    build: !reset null
+    env_file: !override
+      - ca.env
