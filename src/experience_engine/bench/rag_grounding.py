@@ -10,7 +10,12 @@ reference (the squizy HR salary question is the known example).
 from dataclasses import dataclass, field
 
 from experience_engine.bench.rag_corpus import Corpus
-from experience_engine.bench.rag_verifier import fact_matches_prepared
+from experience_engine.bench.rag_verifier import (
+    contains_sequence,
+    fact_matches_prepared,
+    prepare,
+    tokens,
+)
 from experience_engine.domain.rag import ExpectedBehavior, Fact, FactCard, FactKind, ReviewState
 
 
@@ -104,3 +109,73 @@ def ground_card(
             ), g
         return card, g
     return card, Grounding(card.question_id)  # REFUSE: nothing to ground
+
+
+# ---- anchoring facts to the human reference ----------------------------------------------------
+_FILLER = frozenset(
+    {
+        *("the", "a", "an", "of", "to", "in", "and", "is", "was", "for", "on", "at", "by", "or"),
+        *("as", "be", "are", "with", "from", "that", "this", "it", "its", "his", "her", "their"),
+        *("has", "have", "had", "not", "no", "yes"),
+    }
+)
+MIN_CONTENT_RATIO = 0.5
+
+
+def _content(tok: str) -> bool:
+    return tok not in _FILLER and (len(tok) > 2 or tok.isdigit())
+
+
+def _shrink(fact: Fact, reference_tokens: list[str]) -> str | None:
+    """The longest contiguous token span of a PHRASE fact that the reference also states, kept only
+    if it retains at least half of the fact's content tokens (so a fact is never reduced to a
+    generic word). Returns the span as text, or None."""
+    toks = tokens(fact.value)
+    want = [t for t in toks if _content(t)]
+    if not want:
+        return None
+    for size in range(len(toks) - 1, 0, -1):
+        for start in range(len(toks) - size + 1):
+            span = toks[start : start + size]
+            got = [t for t in span if _content(t)]
+            enough = bool(got) and len(got) / len(want) >= MIN_CONTENT_RATIO
+            if enough and contains_sequence(reference_tokens, span):
+                return " ".join(span)
+    return None
+
+
+def anchor_to_reference(card: FactCard, reference: str) -> FactCard:
+    """Keep only facts the human reference itself states (shrinking long phrases), so a correct
+    answer in the reference's own words satisfies the card, and drop any `forbidden` value the
+    reference states (a distractor cannot be part of the correct answer). Every change is written to
+    the notes; a card left with no anchored fact is flagged and keeps its original facts."""
+    ref_doc, ref_tokens = prepare(reference), tokens(reference)
+    notes = list(card.notes)
+    forbidden = []
+    for value in card.forbidden:
+        if contains_sequence(ref_tokens, tokens(value)) and tokens(value):
+            notes.append(f"forbidden value {value[:40]!r} dropped: the reference states it")
+        else:
+            forbidden.append(value)
+    card = card.model_copy(update={"forbidden": forbidden, "notes": notes})
+    if card.expected_behavior != ExpectedBehavior.ANSWER:
+        return card
+    kept: list[Fact] = []
+    for fact in card.required_facts:
+        if fact_matches_prepared(fact, ref_doc):
+            kept.append(fact)
+            continue
+        span = _shrink(fact, ref_tokens) if fact.kind == FactKind.PHRASE else None
+        if span:
+            kept.append(fact.model_copy(update={"value": span, "aliases": []}))
+            notes.append(f"{fact.id}: shortened to the part the reference states")
+        else:
+            notes.append(f"{fact.id}: dropped, the reference does not state it")
+    if not kept:
+        return card.model_copy(
+            update={
+                "review": ReviewState.FLAGGED,
+                "notes": [*notes, "no fact could be anchored in the reference"],
+            }
+        )
+    return card.model_copy(update={"required_facts": kept, "notes": notes})

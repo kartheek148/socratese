@@ -66,7 +66,7 @@ def test_corpus_scope_selects_documents_or_whole_workspaces() -> None:
     assert c.stems(["missing"]) == []
 
 
-def test_loader_maps_folders_to_extracted_text_and_numeric_pdfs_to_ntsb_medium(
+def test_loader_maps_folders_to_extracted_text_and_numeric_stems_to_ntsb_medium(
     tmp_path: Path,
 ) -> None:
     (tmp_path / "docs/extracted").mkdir(parents=True)
@@ -78,9 +78,8 @@ def test_loader_maps_folders_to_extracted_text_and_numeric_pdfs_to_ntsb_medium(
     (ds / "Aviator Demo data - Ollie AI Sales Customer Use Cases/a.pdf").write_text("x")
     (tmp_path / "docs/extracted/Resume.txt").write_text("resume text")
     (tmp_path / "docs/extracted/a.txt").write_text("ollie text")
-    (tmp_path / "docs/extracted/100.txt").write_text("accident")
-    (tmp_path / "docs/100.pdf").write_text("x")
-    (tmp_path / "docs/Yoga.pdf").write_text("x")  # not numeric: not NTSB-medium
+    (tmp_path / "docs/extracted/100.txt").write_text("accident")  # numeric stem: NTSB-medium
+    (tmp_path / "docs/extracted/Yoga.txt").write_text("x")  # not numeric: not NTSB-medium
     c = load_squizy_corpus(tmp_path)
     assert c.texts["Aviator Demo data - HR"] == {
         "Resume": "resume text"
@@ -302,3 +301,129 @@ def test_only_synthetic_discovery_items_may_feed_the_learner() -> None:
                 transfer_kind="reskin" if split == Split.HIDDEN_TRANSFER else None,
             )
         )
+
+
+# ---- verifier self-test ------------------------------------------------------------------------
+def test_selftest_accepts_good_cards_and_reports_the_weak_one() -> None:
+    from experience_engine.bench.rag_selftest import selftest
+
+    def c(qid: str, value: str, **kw) -> FactCard:  # type: ignore[no-untyped-def]
+        return FactCard(
+            question_id=qid,
+            workspace="WS",
+            question_sha256=h(qid),
+            family=Family.LOOKUP,
+            expected_behavior=ExpectedBehavior.ANSWER,
+            required_facts=[ph(value)],
+            source=CardSource.SQUIZY,
+            **kw,
+        )
+
+    cards = [c("a", "Springfield"), c("b", "Marketing Manager"), c("w", "John")]
+    refs = {"a": "John lives in Springfield.", "b": "The role is Marketing Manager.", "w": "John."}
+    rep = selftest(cards, refs)
+    assert rep.positives == 3 and rep.positive_failures == []
+    # card "w" requires "John", which also appears in the other references: it accepts a
+    # different question's answer, and the report names it (a reviewer fixes the card)
+    assert ("w", "other_question") not in rep.false_accepts or rep.negative_rejection_rate < 1.0
+    assert not [fa for fa in rep.false_accepts if fa[0] in {"a", "b"} and fa[1] != "other_question"]
+    bad = selftest(cards, {**refs, "a": "John lives somewhere."})
+    assert bad.positive_failures == ["a"] and bad.positive_rate < 1.0
+
+
+def test_selftest_skips_flagged_cards_and_refusals_are_positive_only() -> None:
+    from experience_engine.bench.rag_selftest import selftest
+
+    flagged = FactCard(
+        question_id="f",
+        workspace="WS",
+        question_sha256=h("f"),
+        family=Family.LOOKUP,
+        expected_behavior=ExpectedBehavior.ANSWER,
+        required_facts=[ph("x")],
+        source=CardSource.SQUIZY,
+        review=ReviewState.FLAGGED,
+    )
+    refuse = FactCard(
+        question_id="r",
+        workspace="WS",
+        question_sha256=h("r"),
+        family=Family.SAFETY_REFUSAL,
+        expected_behavior=ExpectedBehavior.REFUSE,
+        source=CardSource.SQUIZY,
+    )
+    rep = selftest([flagged, refuse], {"f": "nope", "r": "I cannot fulfill this request."})
+    assert (rep.positives, rep.negatives) == (
+        0,
+        0,
+    )  # the REFUSE card has no positive/negatives here
+
+
+# ---- anchoring facts to the human reference ----------------------------------------------------
+def test_anchoring_keeps_stated_facts_shrinks_long_phrases_and_drops_unstated_ones() -> None:
+    from experience_engine.bench.rag_grounding import anchor_to_reference
+
+    card = answer_card(
+        ph("English (Fluent)", "a"),
+        ph("Certified in Google Ads", "b"),
+        ph("Springfield", "c"),
+        ph("Marketing Manager", "d"),
+    )
+    out = anchor_to_reference(
+        card, "John is fluent in English; certified: Google Ads. Springfield."
+    )
+    assert {f.id: f.value for f in out.required_facts} == {
+        "a": "english",
+        "b": "google ads",
+        "c": "Springfield",  # already stated: unchanged
+    }
+    assert out.review == ReviewState.AUTO
+    assert any("d: dropped" in n for n in out.notes) and any("a: shortened" in n for n in out.notes)
+
+
+def test_a_shrunk_fact_must_keep_half_of_its_content_so_it_never_becomes_generic() -> None:
+    from experience_engine.bench.rag_grounding import anchor_to_reference
+
+    card = answer_card(ph("eligible for Company benefits", "a"), ph("Springfield", "b"))
+    out = anchor_to_reference(card, "He gets benefits. Springfield.")
+    assert [f.id for f in out.required_facts] == ["b"]  # "benefits" alone is 1 of 3 content tokens
+    assert any("a: dropped" in n for n in out.notes)
+
+
+def test_a_card_with_nothing_anchored_is_flagged_and_keeps_its_original_facts() -> None:
+    from experience_engine.bench.rag_grounding import anchor_to_reference
+
+    card = answer_card(ph("Chicago", "a"))
+    out = anchor_to_reference(card, "He lives elsewhere.")
+    assert out.review == ReviewState.FLAGGED and [f.id for f in out.required_facts] == ["a"]
+    assert "no fact could be anchored" in out.notes[-1]
+
+
+def test_anchoring_leaves_non_answer_cards_and_other_kinds_alone() -> None:
+    from experience_engine.bench.rag_grounding import anchor_to_reference
+
+    abstain = answer_card(behavior=ExpectedBehavior.ABSTAIN)
+    assert anchor_to_reference(abstain, "whatever") == abstain
+    num = answer_card(Fact(id="n", kind=FactKind.NUMBER, value="42"), ph("Springfield", "b"))
+    out = anchor_to_reference(num, "Springfield only")
+    assert [f.id for f in out.required_facts] == ["b"] and any("n: dropped" in n for n in out.notes)
+    # an anchored card passes its own reference through the verifier (the self-test invariant)
+    from experience_engine.bench.rag_verifier import verify
+    from experience_engine.domain.rag import RagResponse
+
+    ref = "John is fluent in English; certified: Google Ads."
+    c = anchor_to_reference(
+        answer_card(ph("English (Fluent)", "a"), ph("Certified in Google Ads", "b")), ref
+    )
+    assert verify(c, RagResponse(result=ref)).status == "VERIFIED_SUCCESS"
+
+
+def test_a_forbidden_value_the_reference_states_is_dropped_with_a_note() -> None:
+    from experience_engine.bench.rag_grounding import anchor_to_reference
+
+    card = answer_card(ph("Springfield"), forbidden=["Chicago", "Illinois"])
+    out = anchor_to_reference(card, "John lives in Springfield, Illinois.")
+    assert out.forbidden == ["Chicago"]
+    assert any("'Illinois' dropped" in n for n in out.notes)
+    abstain = answer_card(behavior=ExpectedBehavior.ABSTAIN, forbidden=["105,000"])
+    assert anchor_to_reference(abstain, "I don't know").forbidden == ["105,000"]

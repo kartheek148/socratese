@@ -3,11 +3,15 @@
 Workspaces are the dataset folders under `storyboards/Content Aviator Test Data Sets`; their text is
 the Tika extraction squizy keeps in `docs/extracted/<stem>.txt` (the same text the benchmark
 ingests into Aviator, so the verifier searches what the vector store saw). The NTSB-medium
-workspace is the numeric-stem PDFs in `docs/` (assumption A1: squizy keeps workspace membership in
-a local database that is not in the repository; the grounding check tests this empirically).
+workspace is every numeric-stem file in `docs/extracted` (865 files; only 168 of the PDFs are in
+the checkout). Assumption A1, tested empirically: squizy keeps workspace membership in a local
+database that is not in the repository; with the 168 PDFs alone the reference answers' distinctive
+words were found in a single document only a third of the time (median recall 0.33), with all 865
+extracted files 0.90, so the latter is the workspace.
 """
 
 import re
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -28,6 +32,7 @@ class Corpus:
     # workspace -> stem -> text
     texts: dict[str, dict[str, str]] = field(default_factory=dict)
     _prepared: dict[tuple[str, str], Prepared] = field(default_factory=dict, repr=False)
+    _counts: dict[tuple[str, str], Counter[str]] = field(default_factory=dict, repr=False)
 
     def workspaces(self) -> list[str]:
         return sorted(self.texts)
@@ -45,6 +50,12 @@ class Corpus:
         if key not in self._prepared:
             self._prepared[key] = prepare(self.texts[workspace][stem])
         return self._prepared[key]
+
+    def term_counts(self, workspace: str, stem: str) -> Counter[str]:
+        key = (workspace, stem)
+        if key not in self._counts:
+            self._counts[key] = Counter(self.prepared(workspace, stem).tokens)
+        return self._counts[key]
 
     def scope_docs(
         self, workspaces: list[str], documents: list[str] | None = None
@@ -82,9 +93,9 @@ def load_squizy_corpus(root: Path, *, include_ollie: bool = False) -> Corpus:
         if docs:
             corpus.texts[ws_dir.name] = docs
     ntsb = {
-        p.stem: extracted[p.stem.lower()].read_text(encoding="utf-8", errors="ignore")
-        for p in sorted((root / "docs").glob("*.pdf"))
-        if _NUMERIC.match(p.stem) and p.stem.lower() in extracted
+        key: path.read_text(encoding="utf-8", errors="ignore")
+        for key, path in sorted(extracted.items())
+        if _NUMERIC.match(key)
     }
     if ntsb:
         corpus.texts[NTSB_MEDIUM] = ntsb

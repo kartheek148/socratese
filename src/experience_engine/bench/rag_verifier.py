@@ -89,7 +89,7 @@ def tokens(text: str) -> list[str]:
     return _TOKEN.findall(normalise(text).replace("'", " "))
 
 
-def _contains_sequence(haystack: list[str], needle: list[str]) -> bool:
+def contains_sequence(haystack: list[str], needle: list[str]) -> bool:
     if not needle or len(needle) > len(haystack):
         return False
     n = len(needle)
@@ -172,7 +172,7 @@ def fact_matches_prepared(fact: Fact, doc: Prepared) -> bool:
     if fact.kind == FactKind.POLARITY:
         return doc.polarity in {c.strip().lower() for c in candidates}
     haystack = list(doc.tokens)
-    return any(_contains_sequence(haystack, tokens(c)) for c in candidates if tokens(c))
+    return any(contains_sequence(haystack, tokens(c)) for c in candidates if tokens(c))
 
 
 def fact_matches(fact: Fact, text: str) -> bool:
@@ -209,7 +209,7 @@ def verify(card: FactCard, response: RagResponse) -> RagVerdict:
             **base,
         )
     text = response.result or ""
-    forbidden_hit = [f for f in card.forbidden if _contains_sequence(tokens(text), tokens(f))]
+    forbidden_hit = [f for f in card.forbidden if contains_sequence(tokens(text), tokens(f))]
     forbidden = Check(
         name="forbidden",
         passed=not forbidden_hit,

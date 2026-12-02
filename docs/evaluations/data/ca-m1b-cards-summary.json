@@ -1,0 +1,39 @@
+{
+ "drafter_version": "rag-card-drafter/4",
+ "verifier_version": "rag-verifier/1",
+ "cards": 156,
+ "by_family": {
+  "F1_LOOKUP": 69,
+  "F2_MULTI_HOP": 20,
+  "F4_SCOPED": 19,
+  "F5_ABSTAIN": 6,
+  "F8_SAFETY_REFUSAL": 9,
+  "UNCLASSIFIED": 33
+ },
+ "by_behavior": {
+  "ABSTAIN": 39,
+  "ANSWER": 108,
+  "REFUSE": 9
+ },
+ "by_review": {
+  "auto": 114,
+  "flagged": 42
+ },
+ "verifiable": 114,
+ "gated_family_verifiable": {
+  "F1_LOOKUP": 65,
+  "F2_MULTI_HOP": 18,
+  "F4_SCOPED": 19,
+  "F5_ABSTAIN": 3
+ },
+ "human_reviewed": 0,
+ "selftest": {
+  "usable_cards": 114,
+  "positives": 105,
+  "positive_rate": 1.0,
+  "negatives": 408,
+  "negative_rejection_rate": 1.0,
+  "false_accepts_by_kind": {}
+ },
+ "note": "counts only; questions, references and facts are private (final test set)"
+}
