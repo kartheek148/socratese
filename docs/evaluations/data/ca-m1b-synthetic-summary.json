@@ -1,0 +1,31 @@
+{
+ "generator_version": "rag-question-generator/1",
+ "generated": 606,
+ "usable": 528,
+ "by_split_family": {
+  "DISCOVERY/F1_LOOKUP": 61,
+  "DISCOVERY/F2_MULTI_HOP": 57,
+  "DISCOVERY/F3_COMPARE_AGGREGATE": 60,
+  "DISCOVERY/F5_ABSTAIN": 56,
+  "HIDDEN_TRANSFER/F1_LOOKUP": 35,
+  "HIDDEN_TRANSFER/F2_MULTI_HOP": 33,
+  "HIDDEN_TRANSFER/F3_COMPARE_AGGREGATE": 41,
+  "HIDDEN_TRANSFER/F5_ABSTAIN": 24,
+  "VALIDATION/F1_LOOKUP": 40,
+  "VALIDATION/F2_MULTI_HOP": 40,
+  "VALIDATION/F3_COMPARE_AGGREGATE": 40,
+  "VALIDATION/F5_ABSTAIN": 41
+ },
+ "quotas_per_family": {
+  "DISCOVERY": 60,
+  "VALIDATION": 40,
+  "HIDDEN_TRANSFER": 40
+ },
+ "leakage_violations": 0,
+ "leakage_examples": [],
+ "tokens_this_run": {
+  "prompt": 0,
+  "completion": 0
+ },
+ "manifest_sha256": "d71ec3ea7c63e246b846ea2ea921f3981253472cddfd00b9b386e788daa48f9b"
+}

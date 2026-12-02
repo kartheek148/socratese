@@ -255,7 +255,7 @@ def test_a_clean_manifest_has_no_violations() -> None:
         entry("v1", Split.VALIDATION, "A", ("a2",)),
         entry("r1", Split.HIDDEN_TRANSFER, "A", ("a2",), transfer_kind="reskin"),
         entry("n1", Split.HIDDEN_TRANSFER, "B", ("b1",), transfer_kind="new_workspace"),
-        entry("f1", Split.FINAL_TEST, "A", ("a1",), source=CardSource.SQUIZY),
+        entry("f1", Split.FINAL_TEST, "A", ("a9",), source=CardSource.SQUIZY),
     ]
     assert leakage_violations(m) == []
 
@@ -427,3 +427,16 @@ def test_a_forbidden_value_the_reference_states_is_dropped_with_a_note() -> None
     assert any("'Illinois' dropped" in n for n in out.notes)
     abstain = answer_card(behavior=ExpectedBehavior.ABSTAIN, forbidden=["105,000"])
     assert anchor_to_reference(abstain, "I don't know").forbidden == ["105,000"]
+
+
+def test_a_repeated_question_text_leaks_only_across_splits() -> None:
+    same_split = [
+        entry("f1", Split.FINAL_TEST, "A", ("x",), source=CardSource.SQUIZY, sha=h("same")),
+        entry("f2", Split.FINAL_TEST, "B", ("y",), source=CardSource.SQUIZY, sha=h("same")),
+    ]
+    assert leakage_violations(same_split) == []
+    across = [
+        entry("d1", Split.DISCOVERY, "A", ("a1",), sha=h("same")),
+        entry("v1", Split.VALIDATION, "A", ("a2",), sha=h("same")),
+    ]
+    assert any("duplicates d1 in DISCOVERY" in v for v in leakage_violations(across))

@@ -4,6 +4,7 @@
   ee-aviator draft-cards --squizy DIR --private DIR [--llm vertex|fake] [--workers N] [--limit N]
   ee-aviator selftest    --squizy DIR --private DIR        verifier self-tests on the drafted cards
   ee-aviator review      --squizy DIR --private DIR        write the human review sheet
+  ee-aviator generate    --squizy DIR --private DIR [--scale 1.0]   synthetic questions + manifest
   ee-aviator reground    --squizy DIR --private DIR        re-apply anchoring/grounding (no model)
 
 Question text, reference answers and card facts are the FINAL TEST set: written only under
@@ -22,12 +23,21 @@ from pathlib import Path
 from typing import Any
 
 from experience_engine.adapters.external.aviator.drafter import DRAFTER_VERSION, draft_card
+from experience_engine.adapters.external.aviator.generator import GENERATOR_VERSION, generate
 from experience_engine.bench.rag_corpus import load_squizy_corpus
 from experience_engine.bench.rag_grounding import anchor_to_reference, ground_card
 from experience_engine.bench.rag_inventory import QuestionItem, load_storyboards, summarise
 from experience_engine.bench.rag_selftest import selftest
+from experience_engine.bench.rag_splits import ManifestEntry, assign_split, leakage_violations
 from experience_engine.bench.rag_verifier import VERIFIER_VERSION
-from experience_engine.domain.rag import LEARNABLE_FAMILIES, FactCard, Family, ReviewState
+from experience_engine.domain.rag import (
+    LEARNABLE_FAMILIES,
+    CardSource,
+    FactCard,
+    Family,
+    ReviewState,
+    Split,
+)
 
 DRAFTED_FAMILIES = {
     Family.LOOKUP,
@@ -143,6 +153,178 @@ def _reground(args: argparse.Namespace) -> int:
     return 0
 
 
+DEVELOPMENT = frozenset(
+    f"Aviator Demo data - {n}"
+    for n in ("NTSB-Medium Dataset", "insurance workspace V1", "Empire Clothing", "Innovate Inn V1")
+)
+MIN_DOC_CHARS = 1500
+QUOTAS = {Split.DISCOVERY: 60, Split.VALIDATION: 40, Split.HIDDEN_TRANSFER: 40}
+PER_CALL = {
+    Family.LOOKUP: 3,
+    Family.MULTI_HOP: 2,
+    Family.COMPARE_AGGREGATE: 2,
+    Family.ABSTAIN: 2,
+}
+
+
+def _final_test_docs(private: Path) -> frozenset[tuple[str, str]]:
+    out: set[tuple[str, str]] = set()
+    for r in _load_cards(private / "cards.jsonl").values():
+        c = r["card"]
+        out |= {(c["workspace"], d) for d in c["evidence_docs"]}
+        for w in {c["workspace"]}:
+            out |= {(w, d) for d in c["scope_documents"]}
+    return frozenset(out)
+
+
+def _generate(args: argparse.Namespace) -> int:
+    import hashlib
+    import random
+
+    from experience_engine.eval_cli import _build_llm
+
+    root, private = Path(args.squizy), _private(args)
+    corpus = load_squizy_corpus(root)
+    items = load_storyboards(root)
+    human = [i.question for i in items]
+    final_docs = _final_test_docs(private)
+    out_path = private / "synthetic.jsonl"
+    rows = (
+        [json.loads(x) for x in out_path.read_text().splitlines() if x.strip()]
+        if out_path.exists()
+        else []
+    )
+    rows = [r for r in rows if r.get("generator") == GENERATOR_VERSION]
+    have: Counter[tuple[str, str]] = Counter(
+        (r["split"], r["card"]["family"]) for r in rows if r["usable"]
+    )
+    llm, _d, model = _build_llm(args.llm, 0)
+    quota = {k: int(v * args.scale) for k, v in QUOTAS.items()}
+    pools: dict[tuple[Split, str], list[tuple[str, str]]] = {}
+    for w in sorted(corpus.texts):
+        for stem, text in sorted(corpus.texts[w].items()):
+            if len(text) < MIN_DOC_CHARS:
+                continue
+            split, _kind = assign_split(
+                w, stem, development=DEVELOPMENT, final_test_docs=final_docs
+            )
+            pools.setdefault((split, w), []).append((w, stem))
+    rng = random.Random(args.seed)
+    for docs in pools.values():
+        rng.shuffle(docs)
+    totals = [0, 0]
+    seen_text = {r["card"]["question_sha256"] for r in rows}
+    used: set[tuple[str, ...]] = {tuple(r["documents"]) for r in rows}
+
+    for round_no in range(args.max_rounds):
+        jobs: list[tuple[Family, str, tuple[str, ...], Split, str | None]] = []
+        for split, target in quota.items():
+            for fam in PER_CALL:
+                need = target - have[(split.value, fam.value)]
+                if need <= 0:
+                    continue
+                need_docs = 2 if fam == Family.COMPARE_AGGREGATE else 1
+                cand = [(k, v) for k, v in pools.items() if k[0] == split and len(v) >= need_docs]
+                if not cand:
+                    continue
+                for _ in range(max(1, min(args.batch, -(-need // PER_CALL[fam])))):
+                    (_, w), docs = cand[rng.randrange(len(cand))]
+                    pick = tuple(rng.sample([s for _, s in docs], min(need_docs, len(docs))))
+                    if len(pick) < need_docs or (w, *pick) in used:
+                        continue
+                    used.add((w, *pick))
+                    kind = "new_workspace" if split == Split.HIDDEN_TRANSFER else None
+                    jobs.append((fam, w, pick, split, kind))
+        if not jobs:
+            break
+
+        def work(
+            job: tuple[Family, str, tuple[str, ...], Split, str | None],
+        ) -> list[dict[str, Any]]:
+            fam, w, docs, split, kind = job
+            try:
+                gens, pt, ct = generate(fam, w, docs, PER_CALL[fam], corpus, llm, model, human)
+            except Exception as e:  # a provider error costs one call, not the run
+                return [{"error": str(e)[:200]}]
+            totals[0] += pt
+            totals[1] += ct
+            return [
+                {
+                    "generator": GENERATOR_VERSION,
+                    "split": split.value,
+                    "transfer_kind": kind,
+                    "documents": [w, *docs],
+                    "question": g.question,
+                    "reference": g.reference,
+                    "card": g.card.model_dump(mode="json"),
+                    "usable": g.grounded,
+                }
+                for g in gens
+            ]
+
+        with ThreadPoolExecutor(args.workers) as pool, out_path.open("a") as fh:
+            for batch in pool.map(work, jobs):
+                for r in batch:
+                    if "error" in r or r["card"]["question_sha256"] in seen_text:
+                        continue
+                    seen_text.add(r["card"]["question_sha256"])
+                    fh.write(json.dumps(r, sort_keys=True) + "\n")
+                    rows.append(r)
+                    if r["usable"]:
+                        have[(r["split"], r["card"]["family"])] += 1
+        print(
+            f"round {round_no + 1}: "
+            + json.dumps({f"{s}/{f}": n for (s, f), n in sorted(have.items())})
+        )
+        if all(have[(s.value, f.value)] >= quota[s] for s in quota for f in PER_CALL):
+            break
+
+    usable = [r for r in rows if r["usable"]]
+    entries = [
+        ManifestEntry(
+            question_id=r["card"]["question_id"],
+            split=Split(r["split"]),
+            source=CardSource.SYNTHETIC,
+            workspace=r["documents"][0],
+            evidence_docs=tuple(r["documents"][1:]),
+            question_sha256=r["card"]["question_sha256"],
+            transfer_kind=r["transfer_kind"],
+        )
+        for r in usable
+    ]
+    for c in _load_cards(private / "cards.jsonl").values():
+        card = c["card"]
+        if card["review"] != "flagged":
+            entries.append(
+                ManifestEntry(
+                    question_id=card["question_id"],
+                    split=Split.FINAL_TEST,
+                    source=CardSource.SQUIZY,
+                    workspace=card["workspace"],
+                    evidence_docs=tuple(card["evidence_docs"]),
+                    question_sha256=card["question_sha256"],
+                )
+            )
+    violations = leakage_violations(entries)
+    summary = {
+        "generator_version": GENERATOR_VERSION,
+        "generated": len(rows),
+        "usable": len(usable),
+        "by_split_family": {f"{s}/{f}": n for (s, f), n in sorted(have.items())},
+        "quotas_per_family": {k.value: v for k, v in quota.items()},
+        "leakage_violations": len(violations),
+        "leakage_examples": violations[:5],
+        "tokens_this_run": {"prompt": totals[0], "completion": totals[1]},
+        "manifest_sha256": hashlib.sha256(
+            "\n".join(sorted(f"{e.split.value}|{e.question_id}" for e in entries)).encode()
+        ).hexdigest(),
+    }
+    print(json.dumps(summary, indent=1))
+    if args.summary:
+        Path(args.summary).write_text(json.dumps(summary, indent=1) + "\n")
+    return 1 if violations else 0
+
+
 def _references(root: Path) -> dict[str, str]:
     return {i.question_id: i.reference for i in load_storyboards(root)}
 
@@ -228,11 +410,20 @@ def main(argv: list[str] | None = None) -> int:
         ("selftest", _selftest),
         ("review", _review),
         ("reground", _reground),
+        ("generate", _generate),
     ):
         s = sub.add_parser(name)
         s.add_argument("--squizy", default="/home/kartheek/squizy/squizy")
         s.add_argument("--private", default=None)
         s.set_defaults(func=fn)
+        if name == "generate":
+            s.add_argument("--llm", choices=["fake", "vertex"], default="vertex")
+            s.add_argument("--workers", type=int, default=6)
+            s.add_argument("--scale", type=float, default=1.0)
+            s.add_argument("--batch", type=int, default=12)
+            s.add_argument("--max-rounds", type=int, default=12)
+            s.add_argument("--seed", type=int, default=20261202)
+            s.add_argument("--summary", default=None)
         if name == "selftest":
             s.add_argument("--summary", default=None)
         if name == "draft-cards":

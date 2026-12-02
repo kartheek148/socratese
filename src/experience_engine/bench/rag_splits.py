@@ -2,10 +2,11 @@
 
 Rules (plan section 4.4): the squizy questions are the FINAL TEST and are never used to learn;
 synthetic questions fill DISCOVERY / VALIDATION / HIDDEN_TRANSFER with disjoint evidence documents;
-a question text appears once in the whole manifest. `learner_may_use` is the only gate the
+a question text never appears in two different splits. `learner_may_use` is the only gate the
 learning code consults.
 """
 
+import hashlib
 from dataclasses import dataclass
 from typing import Literal
 
@@ -32,11 +33,11 @@ def learner_may_use(entry: ManifestEntry) -> bool:
 
 def leakage_violations(entries: list[ManifestEntry]) -> list[str]:
     out: list[str] = []
-    seen: dict[str, str] = {}
+    seen: dict[str, tuple[str, Split]] = {}
     for e in entries:
-        if e.question_sha256 in seen:
-            out.append(f"{e.question_id}: question text duplicates {seen[e.question_sha256]}")
-        seen.setdefault(e.question_sha256, e.question_id)
+        first = seen.setdefault(e.question_sha256, (e.question_id, e.split))
+        if first[1] != e.split:  # a repeat inside one split is harmless; across splits it leaks
+            out.append(f"{e.question_id}: question text duplicates {first[0]} in {first[1].value}")
         if e.source == CardSource.SQUIZY and e.split != Split.FINAL_TEST:
             out.append(f"{e.question_id}: a squizy question outside FINAL_TEST ({e.split.value})")
         if e.source == CardSource.SYNTHETIC and e.split == Split.FINAL_TEST:
@@ -72,9 +73,32 @@ def leakage_violations(entries: list[ManifestEntry]) -> list[str]:
         workspaces(Split.DISCOVERY) & workspaces(Split.HIDDEN_TRANSFER, "new_workspace")
     ):
         out.append(f"a new-workspace transfer item uses a DISCOVERY workspace: {shared_ws[0]}")
+    if shared := sorted(disc & docs(Split.FINAL_TEST)):
+        out.append(f"DISCOVERY and FINAL_TEST share evidence documents, e.g. {shared[0]}")
     val = docs(Split.VALIDATION)
     if shared := sorted(val & docs(Split.HIDDEN_TRANSFER, "new_workspace")):
         out.append(
             f"VALIDATION and new-workspace transfer share evidence documents, e.g. {shared[0]}"
         )
     return out
+
+
+DEVELOPMENT_SHARE = 6  # of 10 hash buckets of a development workspace's documents go to DISCOVERY
+
+
+def assign_split(
+    workspace: str,
+    stem: str,
+    *,
+    development: frozenset[str],
+    final_test_docs: frozenset[tuple[str, str]],
+) -> tuple[Split, Literal["new_workspace"] | None]:
+    """Split of a synthetic item by its evidence document: development workspaces are divided by a
+    stable hash of the document (60% DISCOVERY, 40% VALIDATION); every other workspace is
+    HIDDEN_TRANSFER (new workspace). A document supporting a FINAL_TEST item is never DISCOVERY."""
+    if workspace not in development:
+        return Split.HIDDEN_TRANSFER, "new_workspace"
+    bucket = int(hashlib.sha256(f"{workspace}|{stem}".encode()).hexdigest(), 16) % 10
+    if bucket < DEVELOPMENT_SHARE and (workspace, stem) not in final_test_docs:
+        return Split.DISCOVERY, None
+    return Split.VALIDATION, None
