@@ -1,0 +1,762 @@
+{
+ "budget_ledger_tokens": [
+  {
+   "runs": 30,
+   "stage": "design:retry-formulation-test (10 DISCOVERY declines x3 variants)",
+   "tokens": 2543326
+  },
+  {
+   "runs": 188,
+   "stage": "baseline-extension (VALIDATION+HIDDEN, no NTSB-Medium)",
+   "tokens": 8451368
+  },
+  {
+   "runs": 23,
+   "stage": "validate:retry_same",
+   "tokens": 2386666
+  },
+  {
+   "runs": 24,
+   "stage": "validate:retry_same",
+   "tokens": 528738
+  },
+  {
+   "runs": 24,
+   "stage": "validate:retry_same",
+   "tokens": 126776
+  },
+  {
+   "runs": 24,
+   "stage": "validate:retry_same",
+   "tokens": 2942778
+  },
+  {
+   "runs": 24,
+   "stage": "validate:retry_same",
+   "tokens": 197243
+  },
+  {
+   "runs": 24,
+   "stage": "validate:retry_same",
+   "tokens": 548232
+  },
+  {
+   "runs": 24,
+   "stage": "validate:retry_same",
+   "tokens": 257240
+  },
+  {
+   "runs": 11,
+   "stage": "validate:retry_same",
+   "tokens": 2020519
+  },
+  {
+   "runs": 6,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 968483
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 2781150
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 2228910
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 2911624
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 1885061
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 4585387
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 2403360
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 3724849
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 1612828
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 1907685
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 1250294
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 899408
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 4655517
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 6507105
+  },
+  {
+   "runs": 24,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 1697979
+  },
+  {
+   "runs": 8,
+   "stage": "validate:enumerate_aggregate",
+   "tokens": 430356
+  },
+  {
+   "runs": 23,
+   "stage": "validate:retry_keywords",
+   "tokens": 2914474
+  },
+  {
+   "runs": 24,
+   "stage": "transfer",
+   "tokens": 201579
+  },
+  {
+   "runs": 24,
+   "stage": "transfer",
+   "tokens": 756667
+  },
+  {
+   "runs": 24,
+   "stage": "transfer",
+   "tokens": 185804
+  },
+  {
+   "runs": 24,
+   "stage": "transfer",
+   "tokens": 471394
+  },
+  {
+   "runs": 24,
+   "stage": "transfer",
+   "tokens": 106987
+  },
+  {
+   "runs": 10,
+   "stage": "transfer",
+   "tokens": 172924
+  }
+ ],
+ "judge_agreement_by_arm": {
+  "A": {
+   "agreement": 0.8666666666666667,
+   "false_pass": 2,
+   "judged": 60,
+   "sampled": 60
+  },
+  "B": {
+   "agreement": 0.875,
+   "false_pass": 2,
+   "judged": 48,
+   "sampled": 48
+  }
+ },
+ "mining": [
+  {
+   "discovery_runs": 120,
+   "kind": "RETRY_ON_DECLINE",
+   "mechanism": {
+    "applicable_success": 0.4661016949152542,
+    "applicable_tasks": 59,
+    "check": "decline_share",
+    "decline_share_of_failures": 0.4153846153846154,
+    "rest_success": 0.0
+   },
+   "reasons": [
+    "admitted"
+   ],
+   "spec": "retry_same",
+   "status": "CANDIDATE",
+   "template": "retry_same_question/1"
+  },
+  {
+   "discovery_runs": 120,
+   "kind": "RETRY_ON_DECLINE",
+   "mechanism": {
+    "applicable_success": 0.4661016949152542,
+    "applicable_tasks": 59,
+    "check": "decline_share",
+    "decline_share_of_failures": 0.4153846153846154,
+    "rest_success": 0.0
+   },
+   "reasons": [
+    "admitted"
+   ],
+   "spec": "retry_keywords",
+   "status": "CANDIDATE",
+   "template": "retry_keyword_terms/1"
+  },
+  {
+   "discovery_runs": 120,
+   "kind": "PREPEND_GUIDANCE",
+   "mechanism": {
+    "applicable_success": 0.2,
+    "applicable_tasks": 15,
+    "check": "feature_gap",
+    "decline_share_of_failures": 0.4153846153846154,
+    "rest_success": 0.5444444444444444
+   },
+   "reasons": [
+    "admitted"
+   ],
+   "spec": "enumerate_aggregate",
+   "status": "CANDIDATE",
+   "template": "enumerate_then_aggregate/1"
+  },
+  {
+   "discovery_runs": 120,
+   "kind": "PREPEND_GUIDANCE",
+   "mechanism": {
+    "applicable_success": 0.5,
+    "applicable_tasks": 13,
+    "check": "feature_gap",
+    "decline_share_of_failures": 0.4153846153846154,
+    "rest_success": 0.44680851063829785
+   },
+   "reasons": [
+    "mechanism not supported: applicable tasks are not at least 15% less successful than the rest"
+   ],
+   "spec": "exact_identifier",
+   "status": "REJECTED_BY_MINER",
+   "template": "exact_identifier/1"
+  },
+  {
+   "discovery_runs": 120,
+   "kind": "PREPEND_GUIDANCE",
+   "mechanism": {
+    "applicable_success": 0.4444444444444444,
+    "applicable_tasks": 9,
+    "check": "feature_gap",
+    "decline_share_of_failures": 0.4153846153846154,
+    "rest_success": 0.46078431372549017
+   },
+   "reasons": [
+    "mechanism not supported: applicable tasks are not at least 15% less successful than the rest"
+   ],
+   "spec": "split_entities",
+   "status": "REJECTED_BY_MINER",
+   "template": "split_entities/1"
+  }
+ ],
+ "protocol_sha256": "c1672fb2d969d6b03860f15f5118a5bb356be9671c8502be5cd2b003d41d06b0",
+ "registry_audit": [
+  {
+   "asset": "exp_rag_retry_same",
+   "from": "CANDIDATE",
+   "reason": "evaluation started",
+   "to": "VALIDATING"
+  },
+  {
+   "asset": "exp_rag_retry_same",
+   "from": "VALIDATING",
+   "reason": "evaluation passed: all promotion gates satisfied",
+   "to": "APPROVED"
+  },
+  {
+   "asset": "exp_rag_enumerate_aggregate",
+   "from": "CANDIDATE",
+   "reason": "evaluation started",
+   "to": "VALIDATING"
+  },
+  {
+   "asset": "exp_rag_retry_keywords",
+   "from": "CANDIDATE",
+   "reason": "evaluation started",
+   "to": "VALIDATING"
+  },
+  {
+   "asset": "exp_rag_retry_keywords",
+   "from": "VALIDATING",
+   "reason": "guard harm 17% > 10%",
+   "to": "REJECTED"
+  }
+ ],
+ "transfer": {
+  "candidates": {
+   "exp_rag_retry_same": {
+    "applicable_share": 0.981651376146789,
+    "bundle_hash": "61af23d33c9cfd0edad5d3f6daefa2e3b4d1cb697d316342fa6d2cdb2525e767",
+    "guard_harm": 0.043478260869565216,
+    "guard_tasks": 24,
+    "kind": "RETRY_ON_DECLINE",
+    "lift_by_family": {
+     "ALL": {
+      "lower": 0.009345794392523364,
+      "mean_diff": 0.037383177570093455,
+      "n_tasks": 107,
+      "success_reference": 0.794392523364486,
+      "success_treated": 0.8317757009345794,
+      "upper": 0.06542056074766354
+     },
+     "F1_LOOKUP": {
+      "lower": 0.0,
+      "mean_diff": 0.02857142857142857,
+      "n_tasks": 35,
+      "success_reference": 0.9142857142857143,
+      "success_treated": 0.9428571428571428,
+      "upper": 0.08571428571428572
+     },
+     "F2_MULTI_HOP": {
+      "lower": 0.0,
+      "mean_diff": 0.030303030303030304,
+      "n_tasks": 33,
+      "success_reference": 0.8787878787878788,
+      "success_treated": 0.9090909090909091,
+      "upper": 0.09090909090909091
+     },
+     "F3_COMPARE_AGGREGATE": {
+      "lower": 0.0,
+      "mean_diff": 0.05128205128205128,
+      "n_tasks": 39,
+      "success_reference": 0.6153846153846154,
+      "success_treated": 0.6666666666666666,
+      "upper": 0.10256410256410256
+     }
+    },
+    "lift_vs_counterfactual": null,
+    "operational_reference": {
+     "calls_per_success": 9.813953488372093,
+     "latency_p50_ms": 6638.0,
+     "latency_p95_ms": 10795.0,
+     "runs": 109,
+     "tokens_per_run": 24745.825688073393,
+     "tokens_per_success": 31363.89534883721,
+     "verified": 86
+    },
+    "operational_treated": {
+     "calls_per_success": 9.651685393258427,
+     "latency_p50_ms": 6893.0,
+     "latency_p95_ms": 12210.0,
+     "runs": 107,
+     "tokens_per_run": 25989.88785046729,
+     "tokens_per_success": 31246.26966292135,
+     "verified": 89
+    },
+    "retried": 5,
+    "tasks": 109
+   }
+  },
+  "label": "APPROVED",
+  "tokens_spent_total": 65262711
+ },
+ "validation": {
+  "exp_rag_enumerate_aggregate": {
+   "approval": false,
+   "approval_reasons": [
+    "policy verdict INCONCLUSIVE",
+    "lift over baseline +0.0% has lower bound -14.0% <= 0",
+    "lift over the counterfactual -9.8% has lower bound -20.7% < 0"
+   ],
+   "experience": "exp_rag_enumerate_aggregate",
+   "guard_harm": 0.0,
+   "kind": "PREPEND_GUIDANCE",
+   "lift_vs_baseline": {
+    "lower": -0.14,
+    "mean_diff": 0.0,
+    "n_tasks": 25,
+    "success_reference": 0.7,
+    "success_treated": 0.7,
+    "upper": 0.14
+   },
+   "lift_vs_counterfactual": {
+    "lower": -0.2073170731707317,
+    "mean_diff": -0.0975609756097561,
+    "n_tasks": 41,
+    "success_reference": 0.6585365853658537,
+    "success_treated": 0.5609756097560976,
+    "upper": 0.012195121951219513
+   },
+   "operational_reference": {
+    "calls_per_success": 12.257142857142858,
+    "latency_p50_ms": 7763.0,
+    "latency_p95_ms": 19239.0,
+    "runs": 50,
+    "tokens_per_run": 67496.86,
+    "tokens_per_success": 96424.08571428571,
+    "verified": 35
+   },
+   "operational_treated": {
+    "calls_per_success": 14.521739130434783,
+    "latency_p50_ms": 8958.0,
+    "latency_p95_ms": 23135.0,
+    "runs": 82,
+    "tokens_per_run": 89191.80487804877,
+    "tokens_per_success": 158994.08695652173,
+    "verified": 46
+   },
+   "paired_v3_unchanged": [
+    {
+     "reasons": [
+      "source replay success 33% (upper bound 58%) excludes the required 80% (necessary, not sufficient)",
+      "held-out success 50% < 75%",
+      "transfer success 58% < 75%",
+      "95% lower bound on held-out+transfer success 45% < 50%"
+     ],
+     "verdict": "FAIL"
+    }
+   ],
+   "policy": {
+    "name": "paired-v3-rag-low",
+    "reasons": [
+     "negative-applicability suite has 3 tasks; policy requires at least 8"
+    ],
+    "verdict": "INCONCLUSIVE"
+   },
+   "primary_family": "F1_LOOKUP",
+   "state": "VALIDATING",
+   "suites": {
+    "HELD_OUT": {
+     "A_BASELINE": {
+      "applicable": null,
+      "ci_high": 0.7861949006959948,
+      "ci_low": 0.3259026690286936,
+      "fell_back": null,
+      "latency_mean_ms": 9670.92857142857,
+      "n": 14,
+      "n_tasks": 7,
+      "rate": 0.5714285714285714,
+      "tokens_per_success": 97023.125,
+      "tokens_total": 776185,
+      "tool_calls_per_success": 16.5,
+      "tool_calls_total": 132,
+      "verified": 8
+     },
+     "M_MEMORY_ASSET": {
+      "applicable": 16,
+      "ci_high": 0.7200076238864916,
+      "ci_low": 0.2799923761135083,
+      "fell_back": 0,
+      "latency_mean_ms": 10966.75,
+      "n": 16,
+      "n_tasks": 8,
+      "rate": 0.5,
+      "tokens_per_success": 110039.25,
+      "tokens_total": 880314,
+      "tool_calls_per_success": 16.75,
+      "tool_calls_total": 134,
+      "verified": 8
+     }
+    },
+    "NEGATIVE": {
+     "A_BASELINE": {
+      "applicable": null,
+      "ci_high": 1.0,
+      "ci_low": 0.34237195288961925,
+      "fell_back": null,
+      "latency_mean_ms": 13132.5,
+      "n": 2,
+      "n_tasks": 1,
+      "rate": 1.0,
+      "tokens_per_success": 169135.0,
+      "tokens_total": 338270,
+      "tool_calls_per_success": 23.0,
+      "tool_calls_total": 46,
+      "verified": 2
+     },
+     "M_MEMORY_ASSET": {
+      "applicable": 6,
+      "ci_high": 0.9699474141282697,
+      "ci_low": 0.43649056343635395,
+      "fell_back": 0,
+      "latency_mean_ms": 24681.333333333332,
+      "n": 6,
+      "n_tasks": 3,
+      "rate": 0.8333333333333334,
+      "tokens_per_success": 193696.6,
+      "tokens_total": 968483,
+      "tool_calls_per_success": 13.6,
+      "tool_calls_total": 68,
+      "verified": 5
+     }
+    },
+    "SOURCE_REPLAY": {
+     "A_BASELINE": {
+      "applicable": null,
+      "ci_high": 0.37306047381027446,
+      "ci_low": 0.09504978102401235,
+      "fell_back": null,
+      "latency_mean_ms": 11160.333333333334,
+      "n": 30,
+      "n_tasks": 15,
+      "rate": 0.2,
+      "tokens_per_success": 684588.1666666666,
+      "tokens_total": 4107529,
+      "tool_calls_per_success": 63.0,
+      "tool_calls_total": 378,
+      "verified": 6
+     },
+     "M_MEMORY_ASSET": {
+      "applicable": 90,
+      "ci_high": 0.4585001936516499,
+      "ci_low": 0.2644371816701689,
+      "fell_back": 0,
+      "latency_mean_ms": 13866.844444444445,
+      "n": 90,
+      "n_tasks": 45,
+      "rate": 0.35555555555555557,
+      "tokens_per_success": 349869.71875,
+      "tokens_total": 11195831,
+      "tool_calls_per_success": 25.375,
+      "tool_calls_total": 812,
+      "verified": 32
+     }
+    },
+    "TRANSFER": {
+     "A_BASELINE": {
+      "applicable": null,
+      "ci_high": 0.8624967616077461,
+      "ci_low": 0.5892923231679656,
+      "fell_back": null,
+      "latency_mean_ms": 10125.583333333334,
+      "n": 36,
+      "n_tasks": 18,
+      "rate": 0.75,
+      "tokens_per_success": 96246.5925925926,
+      "tokens_total": 2598658,
+      "tool_calls_per_success": 11.0,
+      "tool_calls_total": 297,
+      "verified": 27
+     },
+     "M_MEMORY_ASSET": {
+      "applicable": 66,
+      "ci_high": 0.6875767704462209,
+      "ci_low": 0.4556043708792928,
+      "fell_back": 0,
+      "latency_mean_ms": 11177.40909090909,
+      "n": 66,
+      "n_tasks": 33,
+      "rate": 0.5757575757575758,
+      "tokens_per_success": 169300.36842105264,
+      "tokens_total": 6433414,
+      "tool_calls_per_success": 14.052631578947368,
+      "tool_calls_total": 534,
+      "verified": 38
+     }
+    }
+   },
+   "tokens_spent_total": 60452882
+  },
+  "exp_rag_retry_keywords": {
+   "guard_harm": 0.17391304347826086,
+   "stage": "guard",
+   "state": "REJECTED",
+   "tokens": 2910000.0,
+   "tolerance": 0.1
+  },
+  "exp_rag_retry_same": {
+   "approval": true,
+   "approval_reasons": [
+    "policy PASS, lift over baseline and counterfactual established"
+   ],
+   "experience": "exp_rag_retry_same",
+   "guard_harm": 0.08695652173913043,
+   "kind": "RETRY_ON_DECLINE",
+   "lift_vs_baseline": {
+    "lower": 0.03125,
+    "mean_diff": 0.07291666666666667,
+    "n_tasks": 96,
+    "success_reference": 0.71875,
+    "success_treated": 0.7916666666666666,
+    "upper": 0.11458333333333333
+   },
+   "lift_vs_counterfactual": null,
+   "operational_reference": {
+    "calls_per_success": 11.666666666666666,
+    "latency_p50_ms": 7019.0,
+    "latency_p95_ms": 32397.0,
+    "runs": 96,
+    "tokens_per_run": 108821.8125,
+    "tokens_per_success": 151404.26086956522,
+    "verified": 69
+   },
+   "operational_treated": {
+    "calls_per_success": 12.302631578947368,
+    "latency_p50_ms": 7642.0,
+    "latency_p95_ms": 33262.0,
+    "runs": 96,
+    "tokens_per_run": 150102.4375,
+    "tokens_per_success": 189603.07894736843,
+    "verified": 76
+   },
+   "paired_v3_unchanged": [
+    {
+     "reasons": [
+      "false applicability 9% > 0%",
+      "source replay success 56% (upper bound 67%) excludes the required 80% (necessary, not sufficient)",
+      "transfer success 74% < 75%"
+     ],
+     "verdict": "FAIL"
+    }
+   ],
+   "policy": {
+    "name": "paired-v3-rag-low",
+    "reasons": [
+     "all promotion gates satisfied"
+    ],
+    "verdict": "PASS"
+   },
+   "primary_family": "F2_MULTI_HOP",
+   "state": "APPROVED",
+   "suites": {
+    "HELD_OUT": {
+     "A_BASELINE": {
+      "applicable": null,
+      "ci_high": 0.9357636077051201,
+      "ci_low": 0.7557801946793228,
+      "fell_back": null,
+      "latency_mean_ms": 9412.648148148148,
+      "n": 54,
+      "n_tasks": 27,
+      "rate": 0.8703703703703703,
+      "tokens_per_success": 69936.91489361702,
+      "tokens_total": 3287035,
+      "tool_calls_per_success": 9.340425531914894,
+      "tool_calls_total": 439,
+      "verified": 47
+     },
+     "M_MEMORY_ASSET": {
+      "applicable": 27,
+      "ci_high": 0.9794457783026165,
+      "ci_low": 0.7663002270926937,
+      "fell_back": 0,
+      "latency_mean_ms": 13204.925925925925,
+      "n": 27,
+      "n_tasks": 27,
+      "rate": 0.9259259259259259,
+      "tokens_per_success": 127849.12,
+      "tokens_total": 3196228,
+      "tool_calls_per_success": 10.28,
+      "tool_calls_total": 257,
+      "verified": 25
+     }
+    },
+    "NEGATIVE": {
+     "A_BASELINE": {
+      "applicable": null,
+      "ci_high": 0.9242781376598252,
+      "ci_low": 0.7177558259368491,
+      "fell_back": null,
+      "latency_mean_ms": 16144.5,
+      "n": 46,
+      "n_tasks": 23,
+      "rate": 0.8478260869565217,
+      "tokens_per_success": 166477.05128205128,
+      "tokens_total": 6492605,
+      "tool_calls_per_success": 15.974358974358974,
+      "tool_calls_total": 623,
+      "verified": 39
+     },
+     "M_MEMORY_ASSET": {
+      "applicable": 23,
+      "ci_high": 0.9033616439828094,
+      "ci_low": 0.5809611981726508,
+      "fell_back": 0,
+      "latency_mean_ms": 31019.869565217392,
+      "n": 23,
+      "n_tasks": 23,
+      "rate": 0.782608695652174,
+      "tokens_per_success": 306329.6666666667,
+      "tokens_total": 5513934,
+      "tool_calls_per_success": 29.61111111111111,
+      "tool_calls_total": 533,
+      "verified": 18
+     }
+    },
+    "SOURCE_REPLAY": {
+     "A_BASELINE": {
+      "applicable": null,
+      "ci_high": 0.555755349384488,
+      "ci_low": 0.37858563103599213,
+      "fell_back": null,
+      "latency_mean_ms": 9628.457627118643,
+      "n": 118,
+      "n_tasks": 59,
+      "rate": 0.4661016949152542,
+      "tokens_per_success": 208240.41818181818,
+      "tokens_total": 11453223,
+      "tool_calls_per_success": 21.963636363636365,
+      "tool_calls_total": 1208,
+      "verified": 55
+     },
+     "M_MEMORY_ASSET": {
+      "applicable": 59,
+      "ci_high": 0.6784998776603726,
+      "ci_low": 0.4328913027042265,
+      "fell_back": 0,
+      "latency_mean_ms": 14917.135593220339,
+      "n": 59,
+      "n_tasks": 59,
+      "rate": 0.559322033898305,
+      "tokens_per_success": 243886.48484848486,
+      "tokens_total": 8048254,
+      "tool_calls_per_success": 22.424242424242426,
+      "tool_calls_total": 740,
+      "verified": 33
+     }
+    },
+    "TRANSFER": {
+     "A_BASELINE": {
+      "applicable": null,
+      "ci_high": 0.7332130745553651,
+      "ci_low": 0.5769921120753554,
+      "fell_back": null,
+      "latency_mean_ms": 8712.673913043478,
+      "n": 138,
+      "n_tasks": 69,
+      "rate": 0.6594202898550725,
+      "tokens_per_success": 165164.2087912088,
+      "tokens_total": 15029943,
+      "tool_calls_per_success": 12.802197802197803,
+      "tool_calls_total": 1165,
+      "verified": 91
+     },
+     "M_MEMORY_ASSET": {
+      "applicable": 69,
+      "ci_high": 0.82814580425406,
+      "ci_low": 0.6248920202857632,
+      "fell_back": 0,
+      "latency_mean_ms": 11894.72463768116,
+      "n": 69,
+      "n_tasks": 69,
+      "rate": 0.7391304347826086,
+      "tokens_per_success": 219874.6274509804,
+      "tokens_total": 11213606,
+      "tool_calls_per_success": 13.294117647058824,
+      "tool_calls_total": 678,
+      "verified": 51
+     }
+    }
+   },
+   "tokens_spent_total": 20002886
+  }
+ }
+}
